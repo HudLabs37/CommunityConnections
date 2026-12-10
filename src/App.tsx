@@ -184,6 +184,7 @@ export default function App() {
 
   async function flag(id: number) {
     if (flagged[id]) return
+    if (!user) { setAuthOpen(true); setAuthMsg('Please sign in to report a listing. It keeps reports honest.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
     setFlagged(f => ({ ...f, [id]: true }))
     await supabase.from('flags').insert({ resource_id: id, reason: lastQuery })
   }
@@ -346,6 +347,13 @@ export default function App() {
         </div>
       )}
 
+      {results && results.length > 0 && (
+        <div className="print-bar">
+          <button className="chip" onClick={() => window.print()}>🖨 Save / print this list</button>
+          <span className="small muted">Social workers: save as PDF to hand to a client.</span>
+        </div>
+      )}
+
       {results?.map((r, i) => (
         <article key={r.id} className={`card ${i === 0 ? 'best' : ''}`}>
           {i === 0 && <span className="badge">Best match</span>}
@@ -353,13 +361,13 @@ export default function App() {
             <span className="category">{r.category}</span>
             {r.community_verified && <span className="source verified">✅ Verified by community</span>}
             <span className={`source ${r.agency_owned ? 'agency' : ''}`}>
-              {r.agency_owned ? '✓ Agency-owned info' : 'Community-curated info'}
+              {r.agency_owned ? '🏛 Agency verified' : 'Community-curated info'}
             </span>
           </div>
           <h2>{r.name}</h2>
           {(() => { const up = r.upvotes ?? 0, down = r.downvotes ?? 0, n = up + down; return n > 0 && (
             <button className="rating-summary" onClick={() => setReviewsOpen(o => ({ ...o, [r.id]: !o[r.id] }))}>
-              ⭐ {Math.round((up / n) * 100)}% found this helpful · {n} rating{n === 1 ? '' : 's'} · {r.tips?.length ?? 0} comment{(r.tips?.length ?? 0) === 1 ? '' : 's'} ›
+              🙌 {up} {up === 1 ? 'person says' : 'people say'} this worked · {Math.round((up / n) * 100)}% helpful · {r.tips?.length ?? 0} comment{(r.tips?.length ?? 0) === 1 ? '' : 's'} ›
             </button>) })()}
           {area && <p className="near">📍 Serves {area} · all of Toronto</p>}
           <p>{r.description}</p>
@@ -406,7 +414,7 @@ export default function App() {
               {tipSent[r.id] ? '✅ Thanks for helping the community!' : '✅ This worked for me'}
             </button>
             <button className="flag" onClick={() => flag(r.id)} disabled={flagged[r.id]}>
-              {flagged[r.id] ? '🚩 Flagged. 3 flags sends this to moderator review.' : '🚩 Report wrong info'}
+              {flagged[r.id] ? '❗ Reported. 3 reports sends this to admin review.' : <><span className="bang">!</span> Report</>}
             </button>
           </div>
           {tipOpen === r.id && (

@@ -178,3 +178,17 @@ html.high-contrast .source.verified { color: #000; background: #ffeb3b; }
 .nomatch { text-align: left; border: 2px dashed #3ecf8e; }
 .nomatch .btn { border: 0; cursor: pointer; }
 html.high-contrast .map-toggle, html.high-contrast .map-card { background: #000; color: #fff; border: 2px solid #fff; }
+.bang { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #dc2626; color: #fff; font-weight: 800; font-size: .75rem; margin-right: 4px; }
+.rate .flag:last-child { color: #dc2626; }
+.source.agency { color: #1e3a8a; background: #e0e7ff; font-weight: 700; }
+.print-bar { margin-top: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+@media print {
+  body { background: #fff !important; }
+  .a11y-btn, .a11y-panel, .account, .search-card, .location, .map-toggle, .map-card, .followup, .prompts, .add-cta, .add-form,
+  .print-bar, .rate, .tip-form, .actions .btn.email, .saved, .chips, footer, .emergency, .disclaimer, .rating-summary { display: none !important; }
+  .hero p:not(.tagline) { display: none; }
+  .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; animation: none; }
+  .actions .btn { background: none !important; color: #000 !important; box-shadow: none; padding: 0; }
+  .actions .btn::after { content: " (" attr(href) ")"; font-size: .8rem; }
+}
+html.high-contrast .source.agency { background: #fff; color: #000; }

@@ -73,7 +73,14 @@ Resource details are a starter set for Toronto. Always confirm with the service,
 ## How is this different from Google?
 Google returns web pages, often sponsored, and you still click through site after site. Community Connections returns the **service itself**, ranked by the community instead of ads, with the exact steps to get it, one-tap calling, and human-verified info. It works for "someone else" (caregivers), in high contrast and large text, on any public computer.
 
+## Two kinds of trust
+- **🙌 Community ranking:** "this worked" votes rank listings. This is also how we measure impact: every "this worked" is someone who got help.
+- **🏛 Agency verified:** an official badge for agencies that verify and manage their own listing (paid tier). Separate from **✅ Verified by community**.
+- **❗ Report:** signed-in users can report a listing or map pin; 3 reports pulls it for admin review.
+- **🖨 Save / print this list:** social workers can save results as a PDF to hand to clients.
+
 ## Roadmap
+- **Phone/SMS line for people without internet:** text your problem to a number and get the top resource + steps back by SMS (Twilio webhook → Supabase Edge Function → `find_resources`).
 - Personal profile with qualifiers (age, income, location) to tailor results and auto-fill applications.
 - Agencies claim and update their own listings (Supabase Auth + RLS), shown as "Agency-owned info".
 - Auto-refresh listings from agency websites; fall back to last known contact.
