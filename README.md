@@ -27,6 +27,20 @@ Resource details are a starter set for Toronto. Always confirm with the service,
 - Agency-owned vs community-curated label on each listing.
 - Anonymous search log shows what the community needs most.
 
+## Trust & safety
+- Every listing has **🚩 Report wrong info**. After 3 flags, a Postgres trigger pulls it from search for moderator review.
+- AI-found resources start unverified; humans verify them before they get the "Agency-owned / verified" label.
+- Privacy first: searches are anonymous and auto-delete after a set time, unless a user chooses **Keep my results**, which asks them to sign in with Supabase Auth.
+
+## Accessibility
+- ♿ button with larger text sizes and high-contrast mode (saved on the device).
+- Works in any browser, so people without a smartphone can use a library or public computer.
+- Browser auto-translate (e.g. Google Translate) for any language.
+
+## Business model
+- Free for people looking for help.
+- Agencies pay a monthly subscription to verify and manage their own listings.
+
 ## Roadmap
 - Personal profile with qualifiers (age, income, location) to tailor results and auto-fill applications.
 - Agencies claim and update their own listings (Supabase Auth + RLS), shown as "Agency-owned info".

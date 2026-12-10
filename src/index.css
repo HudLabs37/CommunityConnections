@@ -43,3 +43,23 @@ footer { margin-top: 40px; text-align: center; color: #888; font-size: .85rem; }
 .rate button { background: #fff; border: 1px solid #d6d9e4; border-radius: 8px; padding: 4px 10px; }
 .rate button:hover { border-color: #3ecf8e; }
 .steps input[type=checkbox] { display: none; }
+.a11y-btn { position: fixed; top: 14px; right: 14px; z-index: 10; background: #1a1a2e; color: #fff; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 600; }
+.a11y-panel { position: fixed; top: 56px; right: 14px; z-index: 10; width: 280px; background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+.a11y-panel p { margin: 0 0 6px; }
+.switch { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-weight: 600; }
+.small { font-size: .85rem; }
+.rate .flag { margin-left: auto; border-color: transparent; color: #888; font-size: .8rem; }
+.rate .flag:disabled { color: #b00020; }
+html.high-contrast, html.high-contrast body { background: #000; color: #fff; }
+html.high-contrast main, html.high-contrast .card, html.high-contrast .a11y-panel { background: #000; color: #fff; }
+html.high-contrast .card { border: 2px solid #fff; box-shadow: none; }
+html.high-contrast .card.best { border-color: #ffeb3b; }
+html.high-contrast header h1, html.high-contrast .category { color: #ffeb3b; }
+html.high-contrast header p, html.high-contrast .muted, html.high-contrast footer, html.high-contrast .rate { color: #fff; }
+html.high-contrast textarea, html.high-contrast .chip, html.high-contrast .rate button, html.high-contrast .steps li, html.high-contrast .source, html.high-contrast .toggle, html.high-contrast .toggle button { background: #000; color: #fff; border: 2px solid #fff; }
+html.high-contrast .chip.active, html.high-contrast .toggle button.on, html.high-contrast .btn, html.high-contrast form button, html.high-contrast .badge { background: #ffeb3b; color: #000; }
+html.high-contrast .emergency { background: #000; color: #fff; border: 2px solid #ff5252; }
+html.high-contrast a { color: #ffeb3b; }
+.toggle { flex-wrap: wrap; border-radius: 18px; }
+header h1 { padding-right: 150px; }
+html.high-contrast .a11y-panel { border: 2px solid #fff; }

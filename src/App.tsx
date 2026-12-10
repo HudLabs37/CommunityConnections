@@ -36,6 +36,17 @@ export default function App() {
   const [error, setError] = useState('')
   const [done, setDone] = useState<Record<string, boolean>>({})
   const [voted, setVoted] = useState<Record<number, 1 | -1>>({})
+  const [flagged, setFlagged] = useState<Record<number, boolean>>({})
+  const [a11yOpen, setA11yOpen] = useState(false)
+  const [contrast, setContrast] = useState(() => localStorage.getItem('cc-contrast') === '1')
+  const [size, setSize] = useState(() => Number(localStorage.getItem('cc-size') ?? '100'))
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = `${size}%`
+    document.documentElement.classList.toggle('high-contrast', contrast)
+    localStorage.setItem('cc-size', String(size))
+    localStorage.setItem('cc-contrast', contrast ? '1' : '0')
+  }, [size, contrast])
 
   useEffect(() => {
     supabase.rpc('list_categories').then(({ data }) => setCategories((data as string[] | null) ?? []))
@@ -61,11 +72,30 @@ export default function App() {
     await supabase.from('ratings').insert({ resource_id: id, vote, query: lastQuery })
   }
 
+  async function flag(id: number) {
+    if (flagged[id]) return
+    setFlagged(f => ({ ...f, [id]: true }))
+    await supabase.from('flags').insert({ resource_id: id, reason: lastQuery })
+  }
+
   const resultCats = new Set(results?.map(r => r.category))
   const followUps = categories.length ? categories : [...resultCats]
 
   return (
     <main>
+      <button className="a11y-btn" aria-expanded={a11yOpen} onClick={() => setA11yOpen(o => !o)}>♿ Accessibility</button>
+      {a11yOpen && (
+        <div className="a11y-panel" role="dialog" aria-label="Accessibility options">
+          <p><strong>Text size</strong></p>
+          <div className="chips">
+            {[100, 125, 150].map(n => (
+              <button key={n} className={`chip ${size === n ? 'active' : ''}`} onClick={() => setSize(n)}>{n === 100 ? 'A' : n === 125 ? 'A+' : 'A++'}</button>
+            ))}
+          </div>
+          <label className="switch"><input type="checkbox" checked={contrast} onChange={e => setContrast(e.target.checked)} /> High contrast</label>
+          <p className="muted small">Need another language? Use your browser's Translate button (Chrome: right-click › Translate). Works on library and public computers too.</p>
+        </div>
+      )}
       <header>
         <h1>Community Connections</h1>
         <p>Tell us what's going on. We'll connect you to the best free local services and show you exactly how to get them.</p>
@@ -153,6 +183,9 @@ export default function App() {
                 <button onClick={() => rate(r.id, -1)}>👎</button>
               </>
             )}
+            <button className="flag" onClick={() => flag(r.id)} disabled={flagged[r.id]}>
+              {flagged[r.id] ? '🚩 Flagged. 3 flags sends this to moderator review.' : '🚩 Report wrong info'}
+            </button>
           </div>
         </article>
       ))}
