@@ -208,3 +208,6 @@ html.high-contrast .source.agency { background: #fff; color: #000; }
   .tray, .add-list { display: none !important; }
 }
 html.high-contrast .tray-panel, html.high-contrast .add-list { background: #000; color: #fff; border: 2px solid #fff; }
+.hero .stats { font-size: .9rem; color: #0b7a4b; font-weight: 600; margin: 0 auto 10px; }
+.btn.share { background: #fff; color: #13293d; border: 2px solid #13293d; box-shadow: none; cursor: pointer; font: inherit; font-weight: 600; }
+html.high-contrast .btn.share { background: #000; color: #fff; border-color: #fff; }

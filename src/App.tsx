@@ -74,6 +74,18 @@ export default function App() {
     document.documentElement.classList.add('print-list-mode')
     setTimeout(() => { window.print(); document.documentElement.classList.remove('print-list-mode') }, 50)
   }
+  const [resCount, setResCount] = useState<number | null>(null)
+  const [shared, setShared] = useState<number | null>(null)
+  useEffect(() => {
+    supabase.from('resources').select('id', { count: 'exact', head: true }).then(({ count }) => setResCount(count ?? null), () => {})
+  }, [])
+  async function share(r: Resource) {
+    const text = `${r.name}\n${r.description}\n${r.phone ? 'Phone: ' + r.phone + '\n' : ''}${r.steps.map(s => `${s.step_no}. ${s.instruction}`).join('\n')}\n${r.website ?? ''}\n(via Community Connections)`
+    try {
+      if (navigator.share) await navigator.share({ title: r.name, text })
+      else { await navigator.clipboard.writeText(text); setShared(r.id); setTimeout(() => setShared(null), 2500) }
+    } catch { /* user cancelled */ }
+  }
   const [mapOpen, setMapOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [sub, setSub] = useState({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
@@ -236,6 +248,7 @@ export default function App() {
         <span className="eyebrow">🤝 Free · Private · Toronto</span>
         <h1>Community <span>Connections</span></h1>
         <p className="tagline">Google gives you pages. We get you help. Built by the community, for the community.</p>
+        {resCount !== null && resCount > 0 && <p className="stats">📚 {resCount} community connections · {categories.length || ''} {categories.length ? 'categories · ' : ''}🆓 always free</p>}
         <p>Tell us what's going on. We'll connect you to the best free local services and show you exactly how to get them, step by step.</p>
       </header>
       <section className="search-card">
@@ -408,6 +421,7 @@ export default function App() {
           <div className="actions">
             {r.email && <a className="btn email" onClick={() => track(r.id, 'website')} href={emailLink(r)}>✉️ Email them for me</a>}
             {r.phone && <a className="btn" onClick={() => track(r.id, 'call')} href={`tel:${r.phone.replace(/[^0-9]/g, '')}`}>Call {r.phone}</a>}
+            <button className="btn share" onClick={() => share(r)}>{shared === r.id ? '✓ Copied!' : '📤 Share'}</button>
             {r.website && <a className="btn secondary" onClick={() => track(r.id, 'website')} href={r.website} target="_blank" rel="noreferrer">Visit website</a>}
           </div>
           <div className="rate">
