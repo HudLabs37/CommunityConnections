@@ -200,6 +200,7 @@ export default function App() {
       <header className="hero">
         <span className="eyebrow">🤝 Free · Private · Toronto</span>
         <h1>Community <span>Connections</span></h1>
+        <p className="tagline">Google gives you pages. We get you help. Built by the community, for the community.</p>
         <p>Tell us what's going on. We'll connect you to the best free local services and show you exactly how to get them, step by step.</p>
       </header>
       <section className="search-card">

@@ -143,3 +143,5 @@ form.auth-form button { background: #13293d; color: #fff; }
 .tip-form hr { width: 100%; border: 0; border-top: 1px solid #eee7dc; margin: 4px 0; }
 .tip-form .btn.secondary { border: 0; cursor: pointer; align-self: flex-start; }
 html.high-contrast .tip-form { background: #000; border: 2px solid #fff; }
+.hero .tagline { font-weight: 700; color: #13293d; font-size: 1.15rem; margin: 0 auto 10px; }
+html.high-contrast .hero .tagline { color: #ffeb3b; }
