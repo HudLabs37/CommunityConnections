@@ -59,6 +59,11 @@ Resource details are a starter set for Toronto. Always confirm with the service,
 - **✅ This worked for me** offers two choices: **🔒 Keep it private** (just a "worked" signal that boosts ranking, with no text) or **🌍 Share publicly, anonymously**.
 - Public posts are auto-scrubbed of emails, phone numbers, postal codes and street addresses. You can edit before posting, and posts are never linked to your account. Ratings don't store your search text.
 
+## Community verification & reviews
+- **✅ Verified by community** badge on listings the community has confirmed.
+- **⭐ Ratings & comments** on every listing: % helpful, thumbs up/down counts, and anonymous comments.
+- Demo note: the verified badges, seeded ratings and sample comments are demo data for the hackathon (`tips.is_demo = true`).
+
 ## Growth & metrics
 - Onboard people for free with Supabase Auth; that user base is what attracts agencies to sign up.
 - Agencies see how many people tapped **Call** or **Website** on their listing (`clicks` table, `agency_click_stats` view).

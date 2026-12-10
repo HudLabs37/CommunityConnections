@@ -161,3 +161,13 @@ html.high-contrast .prompts h3 { color: #fff; }
 .add-form .toggle { align-self: flex-start; }
 .add-form .toggle button { background: transparent; color: #555; box-shadow: none; font-size: 1rem; padding: 8px 16px; transform: none; }
 .add-form .toggle button.on { background: #fff; color: #13293d; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.source.verified { color: #0b7a4b; background: #dff7ea; font-weight: 700; }
+.meta { justify-content: flex-start; }
+.meta .category { margin-right: auto; }
+.rating-summary { background: none; border: 0; padding: 0; margin: -2px 0 8px; color: #b45309; font-weight: 600; font-size: .9rem; cursor: pointer; }
+.rating-summary:hover { text-decoration: underline; }
+.bar { height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin: 4px 0; }
+.bar div { height: 100%; background: linear-gradient(90deg, #16a36b, #3ecf8e); }
+.tips blockquote span { font-style: normal; color: #6b7280; font-size: .8rem; }
+html.high-contrast .rating-summary { color: #ffeb3b; }
+html.high-contrast .source.verified { color: #000; background: #ffeb3b; }

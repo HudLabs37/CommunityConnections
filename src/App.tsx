@@ -7,7 +7,7 @@ type Step = { step_no: number; instruction: string }
 type Resource = {
   id: number; name: string; category: string; description: string
   who_qualifies: string | null; phone: string | null; email?: string | null; website: string | null
-  agency_owned?: boolean; score: number; upvotes?: number; downvotes?: number; steps: Step[]; tips?: string[]
+  agency_owned?: boolean; community_verified?: boolean; score: number; upvotes?: number; downvotes?: number; steps: Step[]; tips?: string[]
 }
 type Who = 'me' | 'other'
 
@@ -21,10 +21,11 @@ const EXAMPLES: Record<Who, string[]> = {
     'My landlord gave me an eviction notice',
     "I just moved to Canada and don't know where to start",
     'I want to volunteer this Saturday',
+    'I want to find a donation centre near me that takes a TV',
   ],
   other: [
     "My aunts are seniors and they can't care for themselves",
-    'I want to find a donation centre near me that takes a TV',
+    'I know someone experiencing food insecurity, what resources can I direct them to?',
     'My mom needs help cleaning and getting groceries',
     'My brother is in a mental health crisis',
   ],
@@ -61,6 +62,7 @@ export default function App() {
   const [email, setEmail] = useState('')
   const [authMsg, setAuthMsg] = useState('')
   const [saved, setSaved] = useState<{ id: number; query: string; created_at: string }[]>([])
+  const [reviewsOpen, setReviewsOpen] = useState<Record<number, boolean>>({})
   const [addOpen, setAddOpen] = useState(false)
   const [sub, setSub] = useState({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
   const [subMsg, setSubMsg] = useState('')
@@ -340,11 +342,16 @@ export default function App() {
           {i === 0 && <span className="badge">Best match</span>}
           <div className="meta">
             <span className="category">{r.category}</span>
+            {r.community_verified && <span className="source verified">✅ Verified by community</span>}
             <span className={`source ${r.agency_owned ? 'agency' : ''}`}>
               {r.agency_owned ? '✓ Agency-owned info' : 'Community-curated info'}
             </span>
           </div>
           <h2>{r.name}</h2>
+          {(() => { const up = r.upvotes ?? 0, down = r.downvotes ?? 0, n = up + down; return n > 0 && (
+            <button className="rating-summary" onClick={() => setReviewsOpen(o => ({ ...o, [r.id]: !o[r.id] }))}>
+              ⭐ {Math.round((up / n) * 100)}% found this helpful · {n} rating{n === 1 ? '' : 's'} · {r.tips?.length ?? 0} comment{(r.tips?.length ?? 0) === 1 ? '' : 's'} ›
+            </button>) })()}
           {area && <p className="near">📍 Serves {area} · all of Toronto</p>}
           <p>{r.description}</p>
           {r.who_qualifies && <p className="muted"><strong>Who it's for:</strong> {r.who_qualifies}</p>}
@@ -362,10 +369,13 @@ export default function App() {
               )
             })}
           </ol>
-          {!!r.tips?.length && (
+          {(reviewsOpen[r.id] || (i === 0 && !!r.tips?.length)) && (
             <div className="tips">
-              <h4>💬 Steps that worked for others</h4>
-              {r.tips.map((t, k) => <blockquote key={k}>{t}</blockquote>)}
+              <h4>⭐ Ratings & comments</h4>
+              <div className="bar"><div style={{ width: `${(r.upvotes ?? 0) + (r.downvotes ?? 0) ? Math.round(((r.upvotes ?? 0) / ((r.upvotes ?? 0) + (r.downvotes ?? 0))) * 100) : 0}%` }} /></div>
+              <p className="small">👍 {r.upvotes ?? 0} helpful · 👎 {r.downvotes ?? 0} not helpful</p>
+              {r.tips?.length ? r.tips.map((t, k) => <blockquote key={k}>“{t}”<span> · Anonymous community member</span></blockquote>)
+                : <p className="small muted">No comments yet. Tap "This worked for me" to share yours.</p>}
             </div>
           )}
           <div className="actions">
