@@ -24,7 +24,7 @@ const EXAMPLES: Record<Who, string[]> = {
   ],
   other: [
     "My aunts are seniors and they can't care for themselves",
-    "My friend's kids are hungry and they're out of money",
+    'I want to find a donation centre near me that takes a TV',
     'My mom needs help cleaning and getting groceries',
     'My brother is in a mental health crisis',
   ],
