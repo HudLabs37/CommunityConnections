@@ -11,7 +11,7 @@ Built for Supabase Builder Day Toronto.
 
 ## Run it (about 5 minutes)
 1. Create a free project at https://supabase.com/dashboard.
-2. Open **SQL Editor** and run `supabase/setup.sql`, then `supabase/002_features.sql`.
+2. Open **SQL Editor** and run `supabase/setup.sql`, then `supabase/all_updates.sql`.
 3. In **Project Settings > API**, copy the Project URL and the anon public key.
 4. Copy `.env.example` to `.env` and paste those two values in.
 5. Run `npm install` and then `npm run dev`, and open the link it prints.

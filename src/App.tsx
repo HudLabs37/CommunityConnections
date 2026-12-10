@@ -16,6 +16,7 @@ const EXAMPLES: Record<Who, string[]> = {
     'I have nowhere to sleep tonight',
     'My landlord gave me an eviction notice',
     "I just moved to Canada and don't know where to start",
+    'I want to volunteer this Saturday',
   ],
   other: [
     "My aunts are seniors and they can't care for themselves",
