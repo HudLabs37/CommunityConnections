@@ -145,3 +145,16 @@ form.auth-form button { background: #13293d; color: #fff; }
 html.high-contrast .tip-form { background: #000; border: 2px solid #fff; }
 .hero .tagline { font-weight: 700; color: #13293d; font-size: 1.15rem; margin: 0 auto 10px; }
 html.high-contrast .hero .tagline { color: #ffeb3b; }
+.prompts { margin-top: 18px; }
+.prompts h3 { margin: 0 0 10px; color: #13293d; }
+.prompt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.prompt-group { background: #fff; border: 1px solid #eee7dc; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.prompt-group .chip { text-align: left; }
+.add-cta { margin-top: 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: linear-gradient(135deg, #ecfbf3, #fff4e6); border: 1px solid #d8efe2; border-radius: 18px; padding: 14px 16px; }
+.add-cta p { margin: 2px 0 0; }
+.add-cta .btn { border: 0; cursor: pointer; }
+.add-form { margin-top: 10px; background: #fff; border: 1px solid #eee7dc; border-radius: 18px; padding: 16px; }
+.add-form input { font: inherit; padding: 10px 12px; border: 2px solid #ece6dc; border-radius: 12px; }
+.add-form textarea { font-size: 1rem; }
+html.high-contrast .prompt-group, html.high-contrast .add-cta, html.high-contrast .add-form, html.high-contrast .add-form input { background: #000; color: #fff; border: 2px solid #fff; }
+html.high-contrast .prompts h3 { color: #fff; }

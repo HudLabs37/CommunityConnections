@@ -30,6 +30,15 @@ const EXAMPLES: Record<Who, string[]> = {
   ],
 }
 
+const PROMPTS: { cat: string; icon: string; items: string[] }[] = [
+  { cat: 'Food', icon: '🍎', items: ["My kids are hungry and the fridge is empty", 'My grandma needs meals delivered'] },
+  { cat: 'Seniors', icon: '👵', items: ['My aunts are getting older, what help is out there?', 'My dad needs help cleaning his home'] },
+  { cat: 'Housing', icon: '🏠', items: ["I'm behind on rent", 'I have nowhere to sleep tonight'] },
+  { cat: 'Volunteer', icon: '🙌', items: ['I want to volunteer this Saturday', 'Where can I help sort food?'] },
+  { cat: 'Donate', icon: '📦', items: ['Where can I donate a TV?', 'I want to give away an old couch'] },
+  { cat: 'Jobs & money', icon: '💼', items: ['I just lost my job', 'How do I get my OAS pension?'] },
+]
+
 export default function App() {
   const [who, setWho] = useState<Who>('me')
   const [problem, setProblem] = useState('')
@@ -52,6 +61,9 @@ export default function App() {
   const [email, setEmail] = useState('')
   const [authMsg, setAuthMsg] = useState('')
   const [saved, setSaved] = useState<{ id: number; query: string; created_at: string }[]>([])
+  const [addOpen, setAddOpen] = useState(false)
+  const [sub, setSub] = useState({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
+  const [subMsg, setSubMsg] = useState('')
   const [a11yOpen, setA11yOpen] = useState(false)
   const [contrast, setContrast] = useState(() => localStorage.getItem('cc-contrast') === '1')
   const [size, setSize] = useState(() => Number(localStorage.getItem('cc-size') ?? '100'))
@@ -157,6 +169,14 @@ export default function App() {
     setTipSent(t => ({ ...t, [id]: true })); setTipOpen(null); setTipText('')
   }
 
+  async function submitConnection(e: React.FormEvent) {
+    e.preventDefault()
+    const { error } = await supabase.from('submissions').insert({ ...sub, description: scrub(sub.description) })
+    if (error) { setSubMsg('Could not submit right now. Please try again.'); return }
+    setSubMsg('🎉 Thanks! A volunteer will review it before it goes live.')
+    setSub({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
+  }
+
   async function flag(id: number) {
     if (flagged[id]) return
     setFlagged(f => ({ ...f, [id]: true }))
@@ -225,6 +245,43 @@ export default function App() {
       </div>
 
       </section>
+
+      {!results && (
+        <section className="prompts">
+          <h3>Not sure what to ask? Try one of these</h3>
+          <div className="prompt-grid">
+            {PROMPTS.map(g => (
+              <div key={g.cat} className="prompt-group">
+                <strong>{g.icon} {g.cat}</strong>
+                {g.items.map(x => <button key={x} className="chip" onClick={() => search(x)}>{x}</button>)}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="add-cta">
+        <div>
+          <strong>Know a service or have a tip that helped you?</strong>
+          <p className="small muted">Add a resource or a how-to guide. Volunteers review every submission.</p>
+        </div>
+        <button className="btn" onClick={() => { setAddOpen(o => !o); setSubMsg('') }}>➕ Add a community connection</button>
+      </section>
+      {addOpen && (
+        <form className="add-form" onSubmit={submitConnection}>
+          <div className="toggle">
+            <button type="button" className={sub.kind === 'resource' ? 'on' : ''} onClick={() => setSub(s => ({ ...s, kind: 'resource' }))}>A resource / service</button>
+            <button type="button" className={sub.kind === 'guide' ? 'on' : ''} onClick={() => setSub(s => ({ ...s, kind: 'guide' }))}>A how-to guide</button>
+          </div>
+          <input required placeholder={sub.kind === 'resource' ? 'Name, e.g. Parkdale Community Food Bank' : 'Title, e.g. How to apply for the Ontario Trillium Benefit'} value={sub.name} onChange={e => setSub(s => ({ ...s, name: e.target.value }))} />
+          <input placeholder="Category, e.g. Food, Seniors, Housing" value={sub.category} onChange={e => setSub(s => ({ ...s, category: e.target.value }))} />
+          <textarea required rows={3} placeholder="What is it and who is it for?" value={sub.description} onChange={e => setSub(s => ({ ...s, description: e.target.value }))} />
+          <input placeholder="Website, phone or email (optional)" value={sub.contact} onChange={e => setSub(s => ({ ...s, contact: e.target.value }))} />
+          <textarea rows={3} placeholder="Step-by-step: how do people access it?" value={sub.steps} onChange={e => setSub(s => ({ ...s, steps: e.target.value }))} />
+          <button type="submit">Submit for review</button>
+          {subMsg && <p className="small">{subMsg}</p>}
+        </form>
+      )}
 
       {user && saved.length > 0 && (
         <div className="saved">
