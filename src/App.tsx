@@ -10,6 +10,9 @@ type Resource = {
 }
 type Who = 'me' | 'other'
 
+const MEDICAL = /\b(sick|pain|symptom|fever|medic|medication|pills?|doctor|diagnos|injur|bleed|pregnan|disease|infection|rash|cough|health|dose|hurt)/i
+const LEGAL = /\b(legal|lawyer|court|sue|sued|arrest|charged|custody|divorce|immigration|evict|lawsuit|contract|police|rights)/i
+
 const EXAMPLES: Record<Who, string[]> = {
   me: [
     "I lost my job and can't pay rent",
@@ -38,6 +41,8 @@ export default function App() {
   const [done, setDone] = useState<Record<string, boolean>>({})
   const [voted, setVoted] = useState<Record<number, 1 | -1>>({})
   const [flagged, setFlagged] = useState<Record<number, boolean>>({})
+  const [area, setArea] = useState(() => localStorage.getItem('cc-area') ?? '')
+  const [areaDraft, setAreaDraft] = useState('')
   const [a11yOpen, setA11yOpen] = useState(false)
   const [contrast, setContrast] = useState(() => localStorage.getItem('cc-contrast') === '1')
   const [size, setSize] = useState(() => Number(localStorage.getItem('cc-size') ?? '100'))
@@ -64,13 +69,29 @@ export default function App() {
     if (error) { setError(error.message); return }
     const list = (data ?? []) as Resource[]
     setResults(list)
-    if (!cat) supabase.from('searches').insert({ query: text, top_resource_id: list[0]?.id ?? null }).then(() => {})
+    if (!cat) supabase.from('searches').insert({ query: text, top_resource_id: list[0]?.id ?? null, area: area || null }).then(() => {})
   }
 
   async function rate(id: number, vote: 1 | -1) {
     if (voted[id]) return
     setVoted(v => ({ ...v, [id]: vote }))
     await supabase.from('ratings').insert({ resource_id: id, vote, query: lastQuery })
+  }
+
+  function saveArea(v: string) {
+    const clean = v.trim().toUpperCase().slice(0, 7)
+    setArea(clean); localStorage.setItem('cc-area', clean)
+  }
+
+  function useMyLocation() {
+    navigator.geolocation?.getCurrentPosition(
+      pos => saveArea(`${pos.coords.latitude.toFixed(2)},${pos.coords.longitude.toFixed(2)}`),
+      () => setError('Location permission denied. Type your postal code instead.'),
+    )
+  }
+
+  function track(id: number, kind: 'call' | 'website') {
+    supabase.from('clicks').insert({ resource_id: id, kind, area: area || null }).then(() => {})
   }
 
   async function flag(id: number) {
@@ -125,9 +146,29 @@ export default function App() {
 
       </section>
 
+      <div className="location">
+        {area ? (
+          <span>📍 Showing help for <strong>{area}</strong> <button className="link" onClick={() => saveArea('')}>change</button></span>
+        ) : (
+          <form className="loc-form" onSubmit={e => { e.preventDefault(); saveArea(areaDraft) }}>
+            <span>📍 Set your location once:</span>
+            <input value={areaDraft} onChange={e => setAreaDraft(e.target.value)} placeholder="Postal code, e.g. M6J" aria-label="Postal code" />
+            <button type="submit" className="chip">Save</button>
+            <button type="button" className="chip" onClick={useMyLocation}>Use my location</button>
+          </form>
+        )}
+      </div>
+
       <p className="emergency">In immediate danger? Call <a href="tel:911">9-1-1</a>. Thinking about suicide? Call or text <a href="tel:988">9-8-8</a>.</p>
 
       {error && <p className="error">{error}</p>}
+
+      {results && (MEDICAL.test(lastQuery) || LEGAL.test(lastQuery)) && (
+        <div className="disclaimer" role="note">
+          {MEDICAL.test(lastQuery) && <p>⚕️ <strong>This isn't medical advice. We're not doctors.</strong> For health questions, call <a href="tel:811">Health811 (8-1-1)</a> to talk to a nurse 24/7, or 9-1-1 in an emergency.</p>}
+          {LEGAL.test(lastQuery) && <p>⚖️ <strong>This isn't legal advice. We're not lawyers.</strong> For free legal help, call <a href="tel:18006688258">Legal Aid Ontario (1-800-668-8258)</a>.</p>}
+        </div>
+      )}
 
       {results && (
         <section className="followup">
@@ -158,6 +199,7 @@ export default function App() {
             </span>
           </div>
           <h2>{r.name}</h2>
+          {area && <p className="near">📍 Serves {area} · all of Toronto</p>}
           <p>{r.description}</p>
           {r.who_qualifies && <p className="muted"><strong>Who it's for:</strong> {r.who_qualifies}</p>}
           <h3>How to get it</h3>
@@ -175,8 +217,8 @@ export default function App() {
             })}
           </ol>
           <div className="actions">
-            {r.phone && <a className="btn" href={`tel:${r.phone.replace(/[^0-9]/g, '')}`}>Call {r.phone}</a>}
-            {r.website && <a className="btn secondary" href={r.website} target="_blank" rel="noreferrer">Visit website</a>}
+            {r.phone && <a className="btn" onClick={() => track(r.id, 'call')} href={`tel:${r.phone.replace(/[^0-9]/g, '')}`}>Call {r.phone}</a>}
+            {r.website && <a className="btn secondary" onClick={() => track(r.id, 'website')} href={r.website} target="_blank" rel="noreferrer">Visit website</a>}
           </div>
           <div className="rate">
             {voted[r.id] ? (

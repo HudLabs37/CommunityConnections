@@ -41,6 +41,19 @@ Resource details are a starter set for Toronto. Always confirm with the service,
 - Free for people looking for help.
 - Agencies pay a monthly subscription to verify and manage their own listings.
 
+## Safety notes
+- Health- or legal-sounding questions show a clear notice: **not medical or legal advice**, with Health811 and Legal Aid Ontario linked.
+- Set your location once (postal code or browser location, saved only on your device) to see nearby help.
+
+## Growth & metrics
+- Onboard people for free with Supabase Auth; that user base is what attracts agencies to sign up.
+- Agencies see how many people tapped **Call** or **Website** on their listing (`clicks` table, `agency_click_stats` view).
+- Volunteer moderators review flagged listings.
+- Volunteering searches pull the top 3 roles from Volunteer Toronto.
+
+## How is this different from Google?
+Google returns web pages, often sponsored, and you still click through site after site. Community Connections returns the **service itself**, ranked by the community instead of ads, with the exact steps to get it, one-tap calling, and human-verified info. It works for "someone else" (caregivers), in high contrast and large text, on any public computer.
+
 ## Roadmap
 - Personal profile with qualifiers (age, income, location) to tailor results and auto-fill applications.
 - Agencies claim and update their own listings (Supabase Auth + RLS), shown as "Agency-owned info".
