@@ -50,6 +50,11 @@ Resource details are a starter set for Toronto. Always confirm with the service,
 - **✍️ Share the steps that worked for you:** people post the real steps they took; after review they appear as "Steps that worked for others".
 - Demo listing "Meals on Wheels (North York community agency)" uses a placeholder email and sample tip; replace with a real agency before launch.
 
+## Your searches, your choice
+- Optional sign-in by **magic link** (Supabase Auth, no password). Signed-in users get **My saved searches**; RLS means you can only ever see your own.
+- Not signed in? Searches stay anonymous.
+- Setup: in Supabase › Authentication › URL Configuration, add your app URL (e.g. `http://localhost:5173`) to Redirect URLs.
+
 ## Growth & metrics
 - Onboard people for free with Supabase Auth; that user base is what attracts agencies to sign up.
 - Agencies see how many people tapped **Call** or **Website** on their listing (`clicks` table, `agency_click_stats` view).

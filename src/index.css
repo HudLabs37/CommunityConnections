@@ -125,3 +125,16 @@ html.high-contrast .near, html.high-contrast .link, html.high-contrast .disclaim
 .tip-form .btn { border: 0; cursor: pointer; align-self: flex-start; }
 html.high-contrast .tips, html.high-contrast .tip-form textarea { background: #000; color: #fff; border: 2px solid #fff; }
 html.high-contrast .tips h4, html.high-contrast .tips blockquote { color: #fff; }
+.account { position: absolute; top: 18px; left: 18px; font-size: .9rem; max-width: 60%; z-index: 5; }
+.auth-form { margin-top: 8px; background: #fff; border: 1px solid #eee7dc; border-radius: 14px; padding: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; box-shadow: 0 6px 24px rgba(19,41,61,.08); }
+.auth-form input { font: inherit; padding: 6px 10px; border: 1px solid #e6e0d6; border-radius: 10px; flex: 1; min-width: 180px; }
+.saved { margin-top: 14px; background: #fff; border: 1px solid #eee7dc; border-radius: 14px; padding: 12px 14px; }
+.saved .chips { margin: 8px 0 0; }
+
+html.high-contrast .auth-form, html.high-contrast .saved, html.high-contrast .auth-form input { background: #000; color: #fff; border: 2px solid #fff; }
+body { position: relative; }
+form.auth-form, form.loc-form { flex-direction: row; justify-content: flex-start; align-items: center; }
+form.auth-form button, form.loc-form button { width: auto; padding: 6px 14px; font-size: .9rem; border-radius: 999px; box-shadow: none; transform: none; }
+form.loc-form button { background: #fff; color: #374151; border: 1px solid #e6e0d6; font-weight: 500; }
+form.auth-form button { background: #13293d; color: #fff; }
+.auth-form .small { flex-basis: 100%; }

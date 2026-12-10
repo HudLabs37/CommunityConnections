@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import type { User } from '@supabase/supabase-js'
 import './index.css'
 
 type Step = { step_no: number; instruction: string }
@@ -46,6 +47,11 @@ export default function App() {
   const [tipOpen, setTipOpen] = useState<number | null>(null)
   const [tipText, setTipText] = useState('')
   const [tipSent, setTipSent] = useState<Record<number, boolean>>({})
+  const [user, setUser] = useState<User | null>(null)
+  const [authOpen, setAuthOpen] = useState(false)
+  const [email, setEmail] = useState('')
+  const [authMsg, setAuthMsg] = useState('')
+  const [saved, setSaved] = useState<{ id: number; query: string; created_at: string }[]>([])
   const [a11yOpen, setA11yOpen] = useState(false)
   const [contrast, setContrast] = useState(() => localStorage.getItem('cc-contrast') === '1')
   const [size, setSize] = useState(() => Number(localStorage.getItem('cc-size') ?? '100'))
@@ -56,6 +62,25 @@ export default function App() {
     localStorage.setItem('cc-size', String(size))
     localStorage.setItem('cc-contrast', contrast ? '1' : '0')
   }, [size, contrast])
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUser(data.user))
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user ?? null))
+    return () => sub.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => { if (user) loadSaved(); else setSaved([]) }, [user])
+
+  async function loadSaved() {
+    const { data } = await supabase.from('saved_searches').select('id, query, created_at').order('created_at', { ascending: false }).limit(20)
+    setSaved(data ?? [])
+  }
+
+  async function signIn(e: React.FormEvent) {
+    e.preventDefault()
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.origin } })
+    setAuthMsg(error ? error.message : '📬 Check your email for a sign-in link.')
+  }
 
   useEffect(() => {
     supabase.rpc('list_categories').then(({ data }) => setCategories((data as string[] | null) ?? []))
@@ -72,6 +97,9 @@ export default function App() {
     if (error) { setError(error.message); return }
     const list = (data ?? []) as Resource[]
     setResults(list)
+    if (!cat && user && !saved.some(x => x.query === text)) {
+      supabase.from('saved_searches').insert({ query: text, area: area || null }).then(() => loadSaved())
+    }
     if (!cat) supabase.from('searches').insert({ query: text, top_resource_id: list[0]?.id ?? null, area: area || null }).then(() => {})
   }
 
@@ -133,6 +161,22 @@ export default function App() {
           <p className="muted small">Need another language? Use your browser's Translate button (Chrome: right-click › Translate). Works on library and public computers too.</p>
         </div>
       )}
+      <div className="account">
+        {user ? (
+          <span>👤 {user.email} <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button></span>
+        ) : (
+          <button className="link" onClick={() => setAuthOpen(o => !o)}>🔐 Sign in to keep your searches</button>
+        )}
+        {!user && authOpen && (
+          <form className="auth-form" onSubmit={signIn}>
+            <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" aria-label="Email" />
+            <button className="chip active" type="submit">Email me a link</button>
+            {authMsg && <span className="small">{authMsg}</span>}
+            <span className="small muted">No password. Without signing in, searches stay anonymous and auto-delete.</span>
+          </form>
+        )}
+      </div>
+
       <header className="hero">
         <span className="eyebrow">🤝 Free · Private · Toronto</span>
         <h1>Community <span>Connections</span></h1>
@@ -160,6 +204,15 @@ export default function App() {
       </div>
 
       </section>
+
+      {user && saved.length > 0 && (
+        <div className="saved">
+          <strong>🕘 My saved searches</strong>
+          <div className="chips">
+            {saved.map(x => <button key={x.id} className="chip" onClick={() => search(x.query)}>{x.query}</button>)}
+          </div>
+        </div>
+      )}
 
       <div className="location">
         {area ? (
