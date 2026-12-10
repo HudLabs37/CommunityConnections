@@ -33,6 +33,31 @@ const EXAMPLES: Record<Who, string[]> = {
   ],
 }
 
+type Answers = { urgency?: string; who?: string; contact?: string }
+const QUESTIONS: { key: keyof Answers; q: string; options: string[] }[] = [
+  { key: 'urgency', q: 'How urgent is it?', options: ['Today', 'This week', 'Planning ahead'] },
+  { key: 'who', q: 'Who is the help for?', options: ['Senior', 'Adult', 'Youth', 'Family with kids'] },
+  { key: 'contact', q: 'How do they prefer to reach out?', options: ['Phone', 'Online', 'In person'] },
+]
+
+function rerank(list: Resource[], a: Answers): Resource[] {
+  const scored = list.map((r, idx) => {
+    const t = `${r.name} ${r.category} ${r.description} ${r.who_qualifies ?? ''}`.toLowerCase()
+    let s = r.score ?? 0
+    if (a.urgency === 'Today') { if (/24\/7|crisis|shelter|tonight|any time|helpline/.test(t)) s += 0.5 }
+    if (a.urgency === 'Planning ahead') { if (/pension|long-term|apply|application|training/.test(t)) s += 0.3 }
+    if (a.who === 'Senior') { if (/senior|65|elder|home care/.test(t)) s += 0.5; if (/youth|kids help|children/.test(t)) s -= 0.6 }
+    if (a.who === 'Youth') { if (/youth|young|kid|student/.test(t)) s += 0.5; if (/senior|65/.test(t)) s -= 0.6 }
+    if (a.who === 'Family with kids') { if (/famil|kid|child|food/.test(t)) s += 0.4; if (/senior|65/.test(t)) s -= 0.4 }
+    if (a.who === 'Adult') { if (/senior|65|youth|kids help/.test(t)) s -= 0.3 }
+    if (a.contact === 'Phone' && r.phone) s += 0.25
+    if (a.contact === 'Online' && r.website) s += 0.15
+    if (a.contact === 'In person' && /visit|branch|drop|bring|arrive|store|depot|centre/.test(t + r.steps.map(x => x.instruction).join(' ').toLowerCase())) s += 0.3
+    return { r, s, idx }
+  })
+  return scored.sort((x, y) => y.s - x.s || x.idx - y.idx).map(x => x.r)
+}
+
 const PROMPTS: { cat: string; icon: string; items: string[] }[] = [
   { cat: 'Food', icon: '🍎', items: ["My kids are hungry and the fridge is empty", 'My grandma needs meals delivered'] },
   { cat: 'Seniors', icon: '👵', items: ['My aunts are getting older, what help is out there?', 'My dad needs help cleaning his home'] },
@@ -86,6 +111,10 @@ export default function App() {
       else { await navigator.clipboard.writeText(text); setShared(r.id); setTimeout(() => setShared(null), 2500) }
     } catch { /* user cancelled */ }
   }
+  const [answers, setAnswers] = useState<Answers>({})
+  const [qStep, setQStep] = useState(0)
+  const shown = results ? rerank(results, answers).slice(0, 6) : []
+  const answered = Object.values(answers).filter(Boolean)
   const [mapOpen, setMapOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [sub, setSub] = useState({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
@@ -128,13 +157,13 @@ export default function App() {
     if (!text.trim()) return
     setProblem(text); setLastQuery(text); setCategory(cat)
     setLoading(true); setError(''); setDone({})
-    const args: Record<string, unknown> = { problem: text, max_results: 6 }
+    const args: Record<string, unknown> = { problem: text, max_results: 12 }
     if (cat) args.filter_category = cat
     const { data, error } = await supabase.rpc('find_resources', args)
     setLoading(false)
     if (error) { setError(error.message); return }
     const list = (data ?? []) as Resource[]
-    setResults(list)
+    setResults(list); setAnswers({}); setQStep(0)
     if (!cat && user && !saved.some(x => x.query === text)) {
       supabase.from('saved_searches').insert({ query: text, area: area || null }).then(() => loadSaved())
     }
@@ -369,6 +398,27 @@ export default function App() {
         </div>
       )}
 
+      {results && results.length > 1 && (
+        <section className="narrow">
+          {qStep < QUESTIONS.length ? (
+            <>
+              <p className="small muted">Help us narrow it down · {qStep + 1} of {QUESTIONS.length}</p>
+              <p><strong>{QUESTIONS[qStep].q}</strong></p>
+              <div className="chips">
+                {QUESTIONS[qStep].options.map(o => (
+                  <button key={o} className="chip" onClick={() => { setAnswers(a => ({ ...a, [QUESTIONS[qStep].key]: o })); setQStep(s => s + 1) }}>{o}</button>
+                ))}
+                <button className="chip skip" onClick={() => setQStep(s => s + 1)}>Skip</button>
+              </div>
+            </>
+          ) : (
+            <p className="small">✨ Results tailored{answered.length ? ' for: ' : ''}<strong>{answered.join(' · ')}</strong>
+              {' '}<button className="link" onClick={() => { setAnswers({}); setQStep(0) }}>start over</button></p>
+          )}
+          {qStep > 0 && qStep < QUESTIONS.length && answered.length > 0 && <p className="small muted">So far: {answered.join(' · ')}</p>}
+        </section>
+      )}
+
       {results && results.length > 0 && (
         <div className="print-bar">
           <button className="chip" onClick={() => window.print()}>🖨 Save / print this list</button>
@@ -376,7 +426,7 @@ export default function App() {
         </div>
       )}
 
-      {results?.map((r, i) => (
+      {shown.map((r, i) => (
         <article key={r.id} className={`card ${i === 0 ? 'best' : ''}`}>
           {i === 0 && <span className="badge">Best match</span>}
           <button className={`add-list ${inList(r.id) ? 'on' : ''}`} onClick={() => toggleList(r)}>{inList(r.id) ? '✓ In my list' : '➕ Add to my list'}</button>
