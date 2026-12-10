@@ -63,3 +63,46 @@ html.high-contrast a { color: #ffeb3b; }
 .toggle { flex-wrap: wrap; border-radius: 18px; }
 header h1 { padding-right: 150px; }
 html.high-contrast .a11y-panel { border: 2px solid #fff; }
+/* ---------- Visual polish ---------- */
+:root { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; color: #1f2937; background: #fbf8f3; }
+body { background:
+  radial-gradient(1000px 500px at 10% -10%, #d9f7e8 0%, transparent 60%),
+  radial-gradient(900px 500px at 110% 0%, #ffe9d6 0%, transparent 55%), #fbf8f3; min-height: 100vh; }
+main { max-width: 760px; padding-top: 56px; }
+.hero { text-align: center; margin-bottom: 22px; }
+.eyebrow { display: inline-block; background: #fff; border: 1px solid #e8e2d8; color: #6b5e4b; font-weight: 600; font-size: .85rem; padding: 6px 14px; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.hero h1, header h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: -.03em; color: #13293d; margin: 14px 0 10px; padding-right: 0; line-height: 1.05; }
+.hero h1 span { background: linear-gradient(90deg, #16a36b, #3ecf8e 60%, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { max-width: 560px; margin: 0 auto; color: #4b5563; font-size: 1.12rem; line-height: 1.55; }
+.search-card { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 10px 40px rgba(19,41,61,.08), 0 1px 3px rgba(19,41,61,.06); border: 1px solid #eee7dc; }
+.toggle { background: #f3efe8; }
+.toggle button { transition: all .15s ease; }
+.toggle button.on { color: #13293d; }
+textarea { border: 2px solid #ece6dc; background: #fdfcfa; border-radius: 14px; transition: border-color .15s, box-shadow .15s; }
+textarea:focus { border-color: #3ecf8e; box-shadow: 0 0 0 4px rgba(62,207,142,.18); }
+form button { background: linear-gradient(135deg, #16a36b, #3ecf8e); border-radius: 14px; box-shadow: 0 6px 18px rgba(22,163,107,.3); transition: transform .1s, box-shadow .15s; }
+form button:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(22,163,107,.35); }
+.chip { background: #fff; border: 1px solid #e6e0d6; color: #374151; transition: all .15s; }
+.chip:hover { border-color: #3ecf8e; background: #f0fbf6; }
+.chip.active { background: #13293d; border-color: #13293d; color: #fff; }
+.emergency { background: #fff5f3; border: 1px solid #fbd5cc; color: #7a2e1f; border-radius: 14px; text-align: center; margin-top: 16px; }
+.emergency a { color: #c2410c; font-weight: 700; }
+.followup { background: #fff; border-radius: 18px; padding: 14px 16px; border: 1px solid #eee7dc; }
+.card { border-radius: 22px; padding: 26px; border: 1px solid #eee7dc; box-shadow: 0 6px 24px rgba(19,41,61,.06); animation: rise .35s ease both; }
+.card:nth-of-type(2) { animation-delay: .05s } .card:nth-of-type(3) { animation-delay: .1s } .card:nth-of-type(4) { animation-delay: .15s }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.card.best { border: 2px solid #3ecf8e; box-shadow: 0 12px 36px rgba(22,163,107,.15); }
+.badge { background: linear-gradient(135deg, #16a36b, #3ecf8e); box-shadow: 0 4px 10px rgba(22,163,107,.3); }
+.card h2 { color: #13293d; letter-spacing: -.01em; }
+.category { color: #16a36b; }
+.steps li { background: #f8f6f1; border: 1px solid #f0ebe2; }
+.steps li label::before { background: #13293d; }
+.btn { background: linear-gradient(135deg, #16a36b, #3ecf8e); border-radius: 12px; box-shadow: 0 4px 12px rgba(22,163,107,.25); }
+.btn.secondary { background: #13293d; box-shadow: none; }
+.a11y-btn { background: #13293d; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+footer { color: #8a8174; }
+html.high-contrast body { background: #000; }
+html.high-contrast .search-card, html.high-contrast .followup, html.high-contrast .eyebrow { background: #000; color: #fff; border: 2px solid #fff; box-shadow: none; }
+html.high-contrast .hero h1 { color: #ffeb3b; } html.high-contrast .hero h1 span { color: #ffeb3b; background: none; }
+html.high-contrast .hero p, html.high-contrast .card h2 { color: #fff; }
+html.high-contrast .card { animation: none; }

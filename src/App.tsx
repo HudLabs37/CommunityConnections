@@ -96,10 +96,12 @@ export default function App() {
           <p className="muted small">Need another language? Use your browser's Translate button (Chrome: right-click › Translate). Works on library and public computers too.</p>
         </div>
       )}
-      <header>
-        <h1>Community Connections</h1>
-        <p>Tell us what's going on. We'll connect you to the best free local services and show you exactly how to get them.</p>
+      <header className="hero">
+        <span className="eyebrow">🤝 Free · Private · Toronto</span>
+        <h1>Community <span>Connections</span></h1>
+        <p>Tell us what's going on. We'll connect you to the best free local services and show you exactly how to get them, step by step.</p>
       </header>
+      <section className="search-card">
 
       <div className="toggle" role="tablist">
         <button className={who === 'me' ? 'on' : ''} onClick={() => setWho('me')}>I need help</button>
@@ -119,6 +121,8 @@ export default function App() {
       <div className="chips">
         {EXAMPLES[who].map(x => <button key={x} className="chip" onClick={() => search(x)}>{x}</button>)}
       </div>
+
+      </section>
 
       <p className="emergency">In immediate danger? Call <a href="tel:911">9-1-1</a>. Thinking about suicide? Call or text <a href="tel:988">9-8-8</a>.</p>
 
