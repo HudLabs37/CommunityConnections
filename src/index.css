@@ -138,3 +138,8 @@ form.auth-form button, form.loc-form button { width: auto; padding: 6px 14px; fo
 form.loc-form button { background: #fff; color: #374151; border: 1px solid #e6e0d6; font-weight: 500; }
 form.auth-form button { background: #13293d; color: #fff; }
 .auth-form .small { flex-basis: 100%; }
+.tip-form { background: #fbf8f3; border: 1px solid #eee7dc; border-radius: 14px; padding: 12px 14px; }
+.tip-form p { margin: 0; }
+.tip-form hr { width: 100%; border: 0; border-top: 1px solid #eee7dc; margin: 4px 0; }
+.tip-form .btn.secondary { border: 0; cursor: pointer; align-self: flex-start; }
+html.high-contrast .tip-form { background: #000; border: 2px solid #fff; }

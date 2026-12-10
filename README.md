@@ -55,6 +55,10 @@ Resource details are a starter set for Toronto. Always confirm with the service,
 - Not signed in? Searches stay anonymous.
 - Setup: in Supabase › Authentication › URL Configuration, add your app URL (e.g. `http://localhost:5173`) to Redirect URLs.
 
+## Private or public sharing
+- **✅ This worked for me** offers two choices: **🔒 Keep it private** (just a "worked" signal that boosts ranking, with no text) or **🌍 Share publicly, anonymously**.
+- Public posts are auto-scrubbed of emails, phone numbers, postal codes and street addresses. You can edit before posting, and posts are never linked to your account. Ratings don't store your search text.
+
 ## Growth & metrics
 - Onboard people for free with Supabase Auth; that user base is what attracts agencies to sign up.
 - Agencies see how many people tapped **Call** or **Website** on their listing (`clicks` table, `agency_click_stats` view).

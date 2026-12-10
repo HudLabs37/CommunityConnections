@@ -106,7 +106,7 @@ export default function App() {
   async function rate(id: number, vote: 1 | -1) {
     if (voted[id]) return
     setVoted(v => ({ ...v, [id]: vote }))
-    await supabase.from('ratings').insert({ resource_id: id, vote, query: lastQuery })
+    await supabase.from('ratings').insert({ resource_id: id, vote })
   }
 
   function saveArea(v: string) {
@@ -131,9 +131,29 @@ export default function App() {
     return `mailto:${r.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
   }
 
+  function scrub(t: string) {
+    return t
+      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]')
+      .replace(/\+?1?[\s-.(]*\d{3}[\s-.)]*\d{3}[\s-.]*\d{4}/g, '[phone]')
+      .replace(/\b[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d\b/g, '[postal code]')
+      .replace(/\b\d{1,5}\s+\w+\s+(street|st|avenue|ave|road|rd|blvd|drive|dr|crescent|cres)\b/gi, '[address]')
+  }
+
+  function openShare(id: number) {
+    setTipOpen(o => o === id ? null : id)
+    setTipText(scrub(`I searched "${lastQuery}". What worked for me: `))
+  }
+
+  async function keepPrivate(id: number) {
+    // Counts as a private "this worked" signal: no text, not tied to the user.
+    await supabase.from('ratings').insert({ resource_id: id, vote: 1 })
+    setVoted(v => ({ ...v, [id]: 1 }))
+    setTipSent(t => ({ ...t, [id]: true })); setTipOpen(null); setTipText('')
+  }
+
   async function sendTip(id: number) {
     if (tipText.trim().length < 10) return
-    await supabase.from('tips').insert({ resource_id: id, body: tipText.trim() })
+    await supabase.from('tips').insert({ resource_id: id, body: scrub(tipText.trim()) })
     setTipSent(t => ({ ...t, [id]: true })); setTipOpen(null); setTipText('')
   }
 
@@ -305,8 +325,8 @@ export default function App() {
                 <button onClick={() => rate(r.id, -1)}>👎</button>
               </>
             )}
-            <button className="flag" onClick={() => setTipOpen(o => o === r.id ? null : r.id)} disabled={tipSent[r.id]}>
-              {tipSent[r.id] ? '✅ Thanks! Your steps will show after review.' : '✍️ Share the steps that worked for you'}
+            <button className="flag" onClick={() => openShare(r.id)} disabled={tipSent[r.id]}>
+              {tipSent[r.id] ? '✅ Thanks for helping the community!' : '✅ This worked for me'}
             </button>
             <button className="flag" onClick={() => flag(r.id)} disabled={flagged[r.id]}>
               {flagged[r.id] ? '🚩 Flagged. 3 flags sends this to moderator review.' : '🚩 Report wrong info'}
@@ -314,8 +334,13 @@ export default function App() {
           </div>
           {tipOpen === r.id && (
             <div className="tip-form">
-              <textarea rows={3} value={tipText} onChange={e => setTipText(e.target.value)} placeholder="What did you actually do? e.g. Emailed them with my aunt's address, they called back in 2 days..." />
-              <button className="btn" onClick={() => sendTip(r.id)}>Share with the community</button>
+              <p className="small"><strong>How do you want to share?</strong></p>
+              <button className="btn secondary" onClick={() => keepPrivate(r.id)}>🔒 Keep it private</button>
+              <p className="small muted">Just counts as "this worked" to rank it higher. Nothing you typed is shared.</p>
+              <hr />
+              <p className="small"><strong>🌍 Or share your steps publicly, anonymously.</strong> We removed emails, phone numbers, postal codes and addresses. Edit out anything else personal (like names) before posting. It's never linked to your account.</p>
+              <textarea rows={4} value={tipText} onChange={e => setTipText(e.target.value)} />
+              <button className="btn" onClick={() => sendTip(r.id)}>Post anonymously (after review)</button>
             </div>
           )}
         </article>
