@@ -115,3 +115,13 @@ html.high-contrast .card { animation: none; }
 .near { margin: -4px 0 8px; color: #16a36b; font-size: .85rem; font-weight: 600; }
 html.high-contrast .location, html.high-contrast .disclaimer, html.high-contrast .loc-form input { background: #000; color: #fff; border: 2px solid #fff; }
 html.high-contrast .near, html.high-contrast .link, html.high-contrast .disclaimer a { color: #ffeb3b; }
+.rate { flex-wrap: wrap; }
+.btn.email { background: linear-gradient(135deg, #f59e0b, #f97316); box-shadow: 0 4px 12px rgba(249,115,22,.3); }
+.tips { margin-top: 14px; background: #f0fbf6; border: 1px solid #cdeedd; border-radius: 14px; padding: 4px 16px 10px; }
+.tips h4 { margin: 10px 0 6px; color: #0b7a4b; }
+.tips blockquote { margin: 6px 0; font-style: italic; color: #334155; }
+.tip-form { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.tip-form textarea { font-size: 1rem; }
+.tip-form .btn { border: 0; cursor: pointer; align-self: flex-start; }
+html.high-contrast .tips, html.high-contrast .tip-form textarea { background: #000; color: #fff; border: 2px solid #fff; }
+html.high-contrast .tips h4, html.high-contrast .tips blockquote { color: #fff; }

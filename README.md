@@ -45,6 +45,11 @@ Resource details are a starter set for Toronto. Always confirm with the service,
 - Health- or legal-sounding questions show a clear notice: **not medical or legal advice**, with Health811 and Legal Aid Ontario linked.
 - Set your location once (postal code or browser location, saved only on your device) to see nearby help.
 
+## Less friction
+- **✉️ Email them for me:** for agencies that only take email, one tap opens a pre-written intake email with the need and area filled in.
+- **✍️ Share the steps that worked for you:** people post the real steps they took; after review they appear as "Steps that worked for others".
+- Demo listing "Meals on Wheels (North York community agency)" uses a placeholder email and sample tip; replace with a real agency before launch.
+
 ## Growth & metrics
 - Onboard people for free with Supabase Auth; that user base is what attracts agencies to sign up.
 - Agencies see how many people tapped **Call** or **Website** on their listing (`clicks` table, `agency_click_stats` view).

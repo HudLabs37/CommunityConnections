@@ -5,8 +5,8 @@ import './index.css'
 type Step = { step_no: number; instruction: string }
 type Resource = {
   id: number; name: string; category: string; description: string
-  who_qualifies: string | null; phone: string | null; website: string | null
-  agency_owned?: boolean; score: number; upvotes?: number; downvotes?: number; steps: Step[]
+  who_qualifies: string | null; phone: string | null; email?: string | null; website: string | null
+  agency_owned?: boolean; score: number; upvotes?: number; downvotes?: number; steps: Step[]; tips?: string[]
 }
 type Who = 'me' | 'other'
 
@@ -43,6 +43,9 @@ export default function App() {
   const [flagged, setFlagged] = useState<Record<number, boolean>>({})
   const [area, setArea] = useState(() => localStorage.getItem('cc-area') ?? '')
   const [areaDraft, setAreaDraft] = useState('')
+  const [tipOpen, setTipOpen] = useState<number | null>(null)
+  const [tipText, setTipText] = useState('')
+  const [tipSent, setTipSent] = useState<Record<number, boolean>>({})
   const [a11yOpen, setA11yOpen] = useState(false)
   const [contrast, setContrast] = useState(() => localStorage.getItem('cc-contrast') === '1')
   const [size, setSize] = useState(() => Number(localStorage.getItem('cc-size') ?? '100'))
@@ -92,6 +95,18 @@ export default function App() {
 
   function track(id: number, kind: 'call' | 'website') {
     supabase.from('clicks').insert({ resource_id: id, kind, area: area || null }).then(() => {})
+  }
+
+  function emailLink(r: Resource) {
+    const subject = `Request for help: ${r.name}`
+    const body = `Hello,\n\nI'm reaching out ${who === 'other' ? 'on behalf of a family member' : 'for myself'} about your ${r.name} service.\n\nWhat we need: ${lastQuery}\nArea: ${area || '(postal code)'}\nName: \nAddress: \nBest phone to reach us: \nAnything else (dietary needs, accessibility, language): \n\nCould you let us know the next step to get started?\n\nThank you!\n(Sent via Community Connections)`
+    return `mailto:${r.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  }
+
+  async function sendTip(id: number) {
+    if (tipText.trim().length < 10) return
+    await supabase.from('tips').insert({ resource_id: id, body: tipText.trim() })
+    setTipSent(t => ({ ...t, [id]: true })); setTipOpen(null); setTipText('')
   }
 
   async function flag(id: number) {
@@ -216,7 +231,14 @@ export default function App() {
               )
             })}
           </ol>
+          {!!r.tips?.length && (
+            <div className="tips">
+              <h4>💬 Steps that worked for others</h4>
+              {r.tips.map((t, k) => <blockquote key={k}>{t}</blockquote>)}
+            </div>
+          )}
           <div className="actions">
+            {r.email && <a className="btn email" onClick={() => track(r.id, 'website')} href={emailLink(r)}>✉️ Email them for me</a>}
             {r.phone && <a className="btn" onClick={() => track(r.id, 'call')} href={`tel:${r.phone.replace(/[^0-9]/g, '')}`}>Call {r.phone}</a>}
             {r.website && <a className="btn secondary" onClick={() => track(r.id, 'website')} href={r.website} target="_blank" rel="noreferrer">Visit website</a>}
           </div>
@@ -230,10 +252,19 @@ export default function App() {
                 <button onClick={() => rate(r.id, -1)}>👎</button>
               </>
             )}
+            <button className="flag" onClick={() => setTipOpen(o => o === r.id ? null : r.id)} disabled={tipSent[r.id]}>
+              {tipSent[r.id] ? '✅ Thanks! Your steps will show after review.' : '✍️ Share the steps that worked for you'}
+            </button>
             <button className="flag" onClick={() => flag(r.id)} disabled={flagged[r.id]}>
               {flagged[r.id] ? '🚩 Flagged. 3 flags sends this to moderator review.' : '🚩 Report wrong info'}
             </button>
           </div>
+          {tipOpen === r.id && (
+            <div className="tip-form">
+              <textarea rows={3} value={tipText} onChange={e => setTipText(e.target.value)} placeholder="What did you actually do? e.g. Emailed them with my aunt's address, they called back in 2 days..." />
+              <button className="btn" onClick={() => sendTip(r.id)}>Share with the community</button>
+            </div>
+          )}
         </article>
       ))}
 

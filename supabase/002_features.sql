@@ -50,6 +50,7 @@ join (values
 where not exists (select 1 from steps x where x.resource_id = r.id);
 
 drop function if exists find_resources(text, int);
+drop function if exists find_resources(text, int, text);
 create or replace function find_resources(problem text, max_results int default 5, filter_category text default null)
 returns table (
   id bigint, name text, category text, description text, who_qualifies text,
