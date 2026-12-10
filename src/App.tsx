@@ -45,7 +45,7 @@ export default function App() {
     if (!text.trim()) return
     setProblem(text); setLastQuery(text); setCategory(cat)
     setLoading(true); setError(''); setDone({})
-    const args: Record<string, unknown> = { problem: text, max_results: 5 }
+    const args: Record<string, unknown> = { problem: text, max_results: 6 }
     if (cat) args.filter_category = cat
     const { data, error } = await supabase.rpc('find_resources', args)
     setLoading(false)
