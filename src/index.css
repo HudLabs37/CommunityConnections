@@ -30,3 +30,16 @@ form button:disabled { opacity: .6; }
 .btn { background: #3ecf8e; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; }
 .btn.secondary { background: #1a1a2e; }
 footer { margin-top: 40px; text-align: center; color: #888; font-size: .85rem; }
+.toggle { display: inline-flex; background: #e9ebf2; border-radius: 999px; padding: 4px; margin-bottom: 12px; }
+.toggle button { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 600; color: #555; }
+.toggle button.on { background: #fff; color: #1a1a2e; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+.chip.active { background: #3ecf8e; color: #fff; border-color: #3ecf8e; }
+.followup { margin-top: 18px; }
+.followup p { margin: 0 0 4px; }
+.meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.source { font-size: .75rem; color: #777; background: #f1f2f6; padding: 3px 8px; border-radius: 999px; }
+.source.agency { color: #0b7a4b; background: #e3f8ee; }
+.rate { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eee; display: flex; align-items: center; gap: 8px; color: #555; font-size: .9rem; }
+.rate button { background: #fff; border: 1px solid #d6d9e4; border-radius: 8px; padding: 4px 10px; }
+.rate button:hover { border-color: #3ecf8e; }
+.steps input[type=checkbox] { display: none; }

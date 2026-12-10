@@ -1,4 +1,4 @@
-# Find Help Toronto
+# Community Connections
 
 Type the problem you're facing in plain words ("I lost my job and can't pay rent") and get matched to a free Toronto community resource, with a step-by-step checklist for how to access it, plus one-tap call and website buttons.
 
@@ -11,10 +11,24 @@ Built for Supabase Builder Day Toronto.
 
 ## Run it (about 5 minutes)
 1. Create a free project at https://supabase.com/dashboard.
-2. Open **SQL Editor**, paste all of `supabase/setup.sql`, and click **Run**.
+2. Open **SQL Editor** and run `supabase/setup.sql`, then `supabase/002_features.sql`.
 3. In **Project Settings > API**, copy the Project URL and the anon public key.
 4. Copy `.env.example` to `.env` and paste those two values in.
 5. Run `npm install` and then `npm run dev`, and open the link it prints.
 
 ## Notes
 Resource details are a starter set for Toronto. Always confirm with the service, and re-check phone numbers before real-world use.
+
+## Features
+- **For me / for someone else** toggle (caregivers, family, friends).
+- Plain-English search ranked by Postgres full-text search **plus community ratings** (👍/👎 stored in Supabase).
+- Follow-up "What kind of help?" chips (Food, Home care, Housing...) to refine results.
+- Step-by-step checklist, one-tap Call and Website buttons for every resource.
+- Agency-owned vs community-curated label on each listing.
+- Anonymous search log shows what the community needs most.
+
+## Roadmap
+- Personal profile with qualifiers (age, income, location) to tailor results and auto-fill applications.
+- Agencies claim and update their own listings (Supabase Auth + RLS), shown as "Agency-owned info".
+- Auto-refresh listings from agency websites; fall back to last known contact.
+- AI matching with pgvector embeddings; more cities and languages.
