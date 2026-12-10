@@ -65,6 +65,15 @@ export default function App() {
   const [authMsg, setAuthMsg] = useState('')
   const [saved, setSaved] = useState<{ id: number; query: string; created_at: string }[]>([])
   const [reviewsOpen, setReviewsOpen] = useState<Record<number, boolean>>({})
+  const [myList, setMyList] = useState<Resource[]>(() => { try { return JSON.parse(localStorage.getItem('cc-list') ?? '[]') } catch { return [] } })
+  const [trayOpen, setTrayOpen] = useState(false)
+  useEffect(() => { localStorage.setItem('cc-list', JSON.stringify(myList)) }, [myList])
+  const inList = (id: number) => myList.some(x => x.id === id)
+  const toggleList = (r: Resource) => setMyList(l => l.some(x => x.id === r.id) ? l.filter(x => x.id !== r.id) : [...l, r])
+  function printList() {
+    document.documentElement.classList.add('print-list-mode')
+    setTimeout(() => { window.print(); document.documentElement.classList.remove('print-list-mode') }, 50)
+  }
   const [mapOpen, setMapOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [sub, setSub] = useState({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
@@ -357,6 +366,7 @@ export default function App() {
       {results?.map((r, i) => (
         <article key={r.id} className={`card ${i === 0 ? 'best' : ''}`}>
           {i === 0 && <span className="badge">Best match</span>}
+          <button className={`add-list ${inList(r.id) ? 'on' : ''}`} onClick={() => toggleList(r)}>{inList(r.id) ? '✓ In my list' : '➕ Add to my list'}</button>
           <div className="meta">
             <span className="category">{r.category}</span>
             {r.community_verified && <span className="source verified">✅ Verified by community</span>}
@@ -430,6 +440,34 @@ export default function App() {
           )}
         </article>
       ))}
+
+      {myList.length > 0 && (
+        <div className="tray">
+          {trayOpen && (
+            <div className="tray-panel">
+              <strong>📋 My list</strong>
+              <ul>{myList.map(x => <li key={x.id}>{x.name} <button className="link" onClick={() => toggleList(x)}>remove</button></li>)}</ul>
+              <button className="btn" onClick={printList}>🖨 Print / save as PDF</button>
+              <button className="link" onClick={() => setMyList([])}>Clear list</button>
+            </div>
+          )}
+          <button className="tray-btn" onClick={() => setTrayOpen(o => !o)}>📋 My list ({myList.length})</button>
+        </div>
+      )}
+
+      <section className="print-list">
+        <h1>Community Connections: resources for you</h1>
+        <p>Prepared {new Date().toLocaleDateString()}. Always confirm details with the service.</p>
+        {myList.map(x => (
+          <div key={x.id} className="pl-item">
+            <h2>{x.name}</h2>
+            <p>{x.description}</p>
+            {x.who_qualifies && <p><strong>Who it's for:</strong> {x.who_qualifies}</p>}
+            <ol>{x.steps.map(s => <li key={s.step_no}>{s.instruction}</li>)}</ol>
+            <p>{x.phone && <>📞 {x.phone} </>}{x.email && <>✉️ {x.email} </>}{x.website && <>🌐 {x.website}</>}</p>
+          </div>
+        ))}
+      </section>
 
       <footer>Powered by Supabase · Postgres full-text search, Row Level Security, community ratings · Always confirm details with the service.</footer>
     </main>

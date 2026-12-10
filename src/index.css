@@ -192,3 +192,19 @@ html.high-contrast .map-toggle, html.high-contrast .map-card { background: #000;
   .actions .btn::after { content: " (" attr(href) ")"; font-size: .8rem; }
 }
 html.high-contrast .source.agency { background: #fff; color: #000; }
+.add-list { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #d6d9e4; border-radius: 999px; padding: 4px 12px; font-size: .8rem; font-weight: 600; color: #13293d; }
+.add-list.on { background: #13293d; color: #fff; border-color: #13293d; }
+.card { padding-top: 46px; }
+.tray { position: fixed; right: 16px; bottom: 16px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.tray-btn { background: #13293d; color: #fff; border: 0; border-radius: 999px; padding: 12px 18px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.tray-panel { background: #fff; border: 1px solid #eee7dc; border-radius: 16px; padding: 14px; width: 300px; box-shadow: 0 10px 30px rgba(0,0,0,.15); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.tray-panel ul { margin: 0; padding-left: 18px; font-size: .9rem; }
+.tray-panel .btn { border: 0; cursor: pointer; }
+.print-list { display: none; }
+@media print {
+  html.print-list-mode main > *:not(.print-list) { display: none !important; }
+  html.print-list-mode .print-list { display: block !important; }
+  .print-list .pl-item { break-inside: avoid; border-top: 1px solid #999; padding-top: 8px; }
+  .tray, .add-list { display: none !important; }
+}
+html.high-contrast .tray-panel, html.high-contrast .add-list { background: #000; color: #fff; border: 2px solid #fff; }
