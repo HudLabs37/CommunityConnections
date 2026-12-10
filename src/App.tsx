@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import type { User } from '@supabase/supabase-js'
 import './index.css'
+import { lazy, Suspense } from 'react'
+const MapView = lazy(() => import('./MapView'))
 
 type Step = { step_no: number; instruction: string }
 type Resource = {
@@ -63,6 +65,7 @@ export default function App() {
   const [authMsg, setAuthMsg] = useState('')
   const [saved, setSaved] = useState<{ id: number; query: string; created_at: string }[]>([])
   const [reviewsOpen, setReviewsOpen] = useState<Record<number, boolean>>({})
+  const [mapOpen, setMapOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [sub, setSub] = useState({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
   const [subMsg, setSubMsg] = useState('')
@@ -307,6 +310,9 @@ export default function App() {
         )}
       </div>
 
+      <button className="map-toggle" onClick={() => setMapOpen(o => !o)}>🗺️ {mapOpen ? 'Hide map' : 'Show help near me on a map'}</button>
+      {mapOpen && <Suspense fallback={<p className="small">Loading map…</p>}><MapView /></Suspense>}
+
       <p className="emergency">In immediate danger? Call <a href="tel:911">9-1-1</a>. Thinking about suicide? Call or text <a href="tel:988">9-8-8</a>.</p>
 
       {error && <p className="error">{error}</p>}
@@ -331,9 +337,12 @@ export default function App() {
       )}
 
       {results && results.length === 0 && (
-        <div className="card">
-          <h2>We couldn't find an exact match</h2>
-          <p>Try one of the categories above, or call or text <strong>2-1-1</strong> (24/7, 150+ languages).</p>
+        <div className="card nomatch">
+          <h2>🌱 Thanks for asking!</h2>
+          <p>We're still building community answers for "<em>{lastQuery}</em>". Your question has been noted so volunteers can add the right resources.</p>
+          <p><strong>Know something that helps?</strong> Add it for the next person.</p>
+          <button className="btn" onClick={() => { setSub(s => ({ ...s, description: lastQuery })); setAddOpen(true); setSubMsg(''); setTimeout(() => document.querySelector('.add-form')?.scrollIntoView({ behavior: 'smooth' }), 50) }}>➕ Add a community connection</button>
+          <p className="small muted" style={{ marginTop: 12 }}>Need help right now? Call or text <strong>2-1-1</strong> (24/7, 150+ languages), or browse the categories above.</p>
         </div>
       )}
 

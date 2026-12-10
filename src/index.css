@@ -171,3 +171,10 @@ html.high-contrast .prompts h3 { color: #fff; }
 .tips blockquote span { font-style: normal; color: #6b7280; font-size: .8rem; }
 html.high-contrast .rating-summary { color: #ffeb3b; }
 html.high-contrast .source.verified { color: #000; background: #ffeb3b; }
+.map-toggle { margin-top: 12px; width: 100%; background: #fff; border: 2px dashed #3ecf8e; color: #0b7a4b; font-weight: 700; padding: 10px; border-radius: 14px; }
+.map-card { margin-top: 10px; background: #fff; border: 1px solid #eee7dc; border-radius: 18px; padding: 14px; }
+.map-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 10px; }
+.map-controls input[type=range] { vertical-align: middle; margin-left: 8px; accent-color: #16a36b; }
+.nomatch { text-align: left; border: 2px dashed #3ecf8e; }
+.nomatch .btn { border: 0; cursor: pointer; }
+html.high-contrast .map-toggle, html.high-contrast .map-card { background: #000; color: #fff; border: 2px solid #fff; }
