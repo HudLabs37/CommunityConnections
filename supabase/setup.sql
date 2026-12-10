@@ -145,3 +145,10 @@ join (values
  ('Toronto Seniors Helpline',2,'Explain what the senior needs (home care, safety, loneliness, crisis).'),
  ('Toronto Seniors Helpline',3,'They will connect you directly to the right service.')
 ) as s(name, step_no, instruction) on s.name = r.name;
+
+-- ===== Grants (new Supabase projects don't auto-grant the API roles; RLS still applies) =====
+grant usage on schema public to anon, authenticated;
+grant select on resources, steps to anon, authenticated;
+grant insert on searches to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+grant execute on all functions in schema public to anon, authenticated;

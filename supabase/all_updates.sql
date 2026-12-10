@@ -278,3 +278,11 @@ drop policy if exists "own saved searches delete" on saved_searches;
 create policy "own saved searches select" on saved_searches for select to authenticated using (user_id = auth.uid());
 create policy "own saved searches insert" on saved_searches for insert to authenticated with check (user_id = auth.uid());
 create policy "own saved searches delete" on saved_searches for delete to authenticated using (user_id = auth.uid());
+
+-- ===== Grants (new Supabase projects don't auto-grant the API roles; RLS still applies) =====
+grant usage on schema public to anon, authenticated;
+grant select on resources, steps, tips to anon, authenticated;
+grant insert on searches, ratings, flags, clicks, tips to anon, authenticated;
+grant select, insert, delete on saved_searches to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+grant execute on all functions in schema public to anon, authenticated;
