@@ -76,6 +76,7 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('cc-lang') as Lang) || 'en')
   useEffect(() => { localStorage.setItem('cc-lang', lang); document.documentElement.lang = lang }, [lang])
   const t = translate(lang)
+  const [openNow, setOpenNow] = useState(false)
   const [who, setWho] = useState<Who>('me')
   const [problem, setProblem] = useState('')
   const [lastQuery, setLastQuery] = useState('')
@@ -123,7 +124,6 @@ export default function App() {
   const [qStep, setQStep] = useState(0)
   const shown = results ? rerank(results, answers).filter(r => !openNow || isOpenNow(r)).slice(0, 6) : []
   const answered = Object.values(answers).filter(Boolean)
-  const [openNow, setOpenNow] = useState(false)
   const [eligOpen, setEligOpen] = useState(false)
   const [agencyOpen, setAgencyOpen] = useState(false)
   const [claimed, setClaimed] = useState<Record<number, boolean>>({})
