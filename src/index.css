@@ -215,3 +215,24 @@ html.high-contrast .btn.share { background: #000; color: #fff; border-color: #ff
 .narrow p { margin: 4px 0; }
 .narrow .chip.skip { color: #6b7280; border-style: dashed; }
 html.high-contrast .narrow { background: #000; border: 2px solid #fff; color: #fff; }
+.hours { margin: -2px 0 8px; font-size: .88rem; font-weight: 600; }
+.hours.open { color: #0b7a4b; } .hours.closed { color: #b91c1c; }
+.chip.open-chip { background: #16a36b; border-color: #16a36b; }
+.demo-tag { font-style: normal; background: #fef3c7; color: #92400e; border-radius: 6px; padding: 1px 6px; margin-left: 6px; font-size: .7rem; }
+.elig-toggle { border-color: #60a5fa; color: #1e40af; }
+.elig, .agency { margin-top: 10px; background: #fff; border: 1px solid #eee7dc; border-radius: 18px; padding: 14px 16px; }
+.elig h3, .agency h3 { margin: 0 0 4px; }
+.elig-q p { margin: 10px 0 4px; }
+.elig-results { margin-top: 12px; background: #f0f7ff; border-radius: 14px; padding: 8px 14px; }
+.elig-results li { margin: 6px 0; }
+.agency-row { border-top: 1px solid #eee7dc; padding-top: 10px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.agency-row h4 { margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.agency-row label { display: flex; flex-direction: column; font-size: .85rem; font-weight: 600; gap: 4px; }
+.agency-row label.switch { flex-direction: row; }
+.agency-row input:not([type=checkbox]), .agency-row textarea { font: inherit; padding: 8px 10px; border: 1px solid #e6e0d6; border-radius: 10px; }
+.agency-row .btn { border: 0; cursor: pointer; align-self: flex-start; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stats-grid div { background: #f8f6f1; border-radius: 12px; padding: 8px; text-align: center; display: flex; flex-direction: column; }
+.stats-grid strong { font-size: 1.4rem; color: #13293d; } .stats-grid span { font-size: .75rem; color: #6b7280; }
+html.high-contrast .elig, html.high-contrast .agency, html.high-contrast .elig-results, html.high-contrast .stats-grid div { background: #000; color: #fff; border: 2px solid #fff; }
+html.high-contrast .stats-grid strong, html.high-contrast .stats-grid span { color: #fff; }

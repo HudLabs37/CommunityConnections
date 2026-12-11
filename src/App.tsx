@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import type { User } from '@supabase/supabase-js'
 import './index.css'
-import { lazy, Suspense } from 'react'
+import { hoursLabel, isOpenNow } from './hours'
+import { downloadReminder } from './ics'
+import Eligibility from './Eligibility'
+const AgencyDashboard = lazy(() => import('./AgencyDashboard'))
 const MapView = lazy(() => import('./MapView'))
 
 type Step = { step_no: number; instruction: string }
 type Resource = {
   id: number; name: string; category: string; description: string
   who_qualifies: string | null; phone: string | null; email?: string | null; website: string | null
-  agency_owned?: boolean; community_verified?: boolean; score: number; upvotes?: number; downvotes?: number; steps: Step[]; tips?: string[]
+  agency_owned?: boolean; community_verified?: boolean; score: number; upvotes?: number; downvotes?: number; steps: Step[]; tips?: { body: string; demo?: boolean }[]
+  is_24_7?: boolean; open_days?: number[] | null; open_time?: string | null; close_time?: string | null
 }
 type Who = 'me' | 'other'
 
@@ -113,8 +117,23 @@ export default function App() {
   }
   const [answers, setAnswers] = useState<Answers>({})
   const [qStep, setQStep] = useState(0)
-  const shown = results ? rerank(results, answers).slice(0, 6) : []
+  const shown = results ? rerank(results, answers).filter(r => !openNow || isOpenNow(r)).slice(0, 6) : []
   const answered = Object.values(answers).filter(Boolean)
+  const [openNow, setOpenNow] = useState(false)
+  const [eligOpen, setEligOpen] = useState(false)
+  const [agencyOpen, setAgencyOpen] = useState(false)
+  const [claimed, setClaimed] = useState<Record<number, boolean>>({})
+  function needSignIn(reason: string) {
+    if (user) return false
+    setAuthOpen(true); setAuthMsg(reason); window.scrollTo({ top: 0, behavior: 'smooth' })
+    return true
+  }
+  async function claim(id: number) {
+    if (needSignIn('Sign in with your agency email to claim this listing.')) return
+    const { error } = await supabase.from('agency_owners').insert({ resource_id: id })
+    setClaimed(c => ({ ...c, [id]: true }))
+    if (!error) setAgencyOpen(true)
+  }
   const [mapOpen, setMapOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
   const [sub, setSub] = useState({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
@@ -172,6 +191,7 @@ export default function App() {
 
   async function rate(id: number, vote: 1 | -1) {
     if (voted[id]) return
+    if (needSignIn('Sign in to rate. One vote per person keeps rankings fair.')) return
     setVoted(v => ({ ...v, [id]: vote }))
     await supabase.from('ratings').insert({ resource_id: id, vote })
   }
@@ -207,11 +227,13 @@ export default function App() {
   }
 
   function openShare(id: number) {
+    if (needSignIn('Sign in to share what worked. Your name is never shown.')) return
     setTipOpen(o => o === id ? null : id)
     setTipText(scrub(`I searched "${lastQuery}". What worked for me: `))
   }
 
   async function keepPrivate(id: number) {
+    if (needSignIn('Sign in to vote.')) return
     // Counts as a private "this worked" signal: no text, not tied to the user.
     await supabase.from('ratings').insert({ resource_id: id, vote: 1 })
     setVoted(v => ({ ...v, [id]: 1 }))
@@ -220,21 +242,23 @@ export default function App() {
 
   async function sendTip(id: number) {
     if (tipText.trim().length < 10) return
-    await supabase.from('tips').insert({ resource_id: id, body: scrub(tipText.trim()) })
+    const { error } = await supabase.from('tips').insert({ resource_id: id, body: scrub(tipText.trim()) })
+    if (error) { alert(error.message); return }
     setTipSent(t => ({ ...t, [id]: true })); setTipOpen(null); setTipText('')
   }
 
   async function submitConnection(e: React.FormEvent) {
     e.preventDefault()
+    if (needSignIn('Sign in to add a community connection.')) return
     const { error } = await supabase.from('submissions').insert({ ...sub, description: scrub(sub.description) })
-    if (error) { setSubMsg('Could not submit right now. Please try again.'); return }
+    if (error) { setSubMsg(error.message.includes('Too many') ? error.message : 'Could not submit right now. Please try again.'); return }
     setSubMsg('🎉 Thanks! A volunteer will review it before it goes live.')
     setSub({ kind: 'resource', name: '', category: '', description: '', contact: '', steps: '' })
   }
 
   async function flag(id: number) {
     if (flagged[id]) return
-    if (!user) { setAuthOpen(true); setAuthMsg('Please sign in to report a listing. It keeps reports honest.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    if (needSignIn('Please sign in to report a listing. It keeps reports honest.')) return
     setFlagged(f => ({ ...f, [id]: true }))
     await supabase.from('flags').insert({ resource_id: id, reason: lastQuery })
   }
@@ -259,7 +283,7 @@ export default function App() {
       )}
       <div className="account">
         {user ? (
-          <span>👤 {user.email} <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button></span>
+          <span>👤 {user.email} <button className="link" onClick={() => setAgencyOpen(o => !o)}>🏛 Agency dashboard</button> <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button></span>
         ) : (
           <button className="link" onClick={() => setAuthOpen(o => !o)}>🔐 Sign in to keep your searches</button>
         )}
@@ -280,6 +304,8 @@ export default function App() {
         {resCount !== null && resCount > 0 && <p className="stats">📚 {resCount} community connections · {categories.length || ''} {categories.length ? 'categories · ' : ''}🆓 always free</p>}
         <p>Tell us what's going on. We'll connect you to the best free local services and show you exactly how to get them, step by step.</p>
       </header>
+      {user && agencyOpen && <Suspense fallback={null}><AgencyDashboard /></Suspense>}
+
       <section className="search-card">
 
       <div className="toggle" role="tablist">
@@ -322,7 +348,7 @@ export default function App() {
           <strong>Know a service or have a tip that helped you?</strong>
           <p className="small muted">Add a resource or a how-to guide. Volunteers review every submission.</p>
         </div>
-        <button className="btn" onClick={() => { setAddOpen(o => !o); setSubMsg('') }}>➕ Add a community connection</button>
+        <button className="btn" onClick={() => { if (needSignIn('Sign in to add a community connection.')) return; setAddOpen(o => !o); setSubMsg('') }}>➕ Add a community connection</button>
       </section>
       {addOpen && (
         <form className="add-form" onSubmit={submitConnection}>
@@ -362,6 +388,9 @@ export default function App() {
         )}
       </div>
 
+      <button className="map-toggle elig-toggle" onClick={() => setEligOpen(o => !o)}>✅ {eligOpen ? 'Hide eligibility check' : 'Check what you may qualify for'}</button>
+      {eligOpen && <Eligibility onSearch={q => { search(q); setEligOpen(false) }} />}
+
       <button className="map-toggle" onClick={() => setMapOpen(o => !o)}>🗺️ {mapOpen ? 'Hide map' : 'Show help near me on a map'}</button>
       {mapOpen && <Suspense fallback={<p className="small">Loading map…</p>}><MapView /></Suspense>}
 
@@ -380,6 +409,7 @@ export default function App() {
         <section className="followup">
           <p><strong>What kind of help are you looking for?</strong></p>
           <div className="chips">
+            <button className={`chip ${openNow ? 'active open-chip' : ''}`} onClick={() => setOpenNow(o => !o)}>🟢 Open now</button>
             <button className={`chip ${!category ? 'active' : ''}`} onClick={() => search(lastQuery)}>Best matches</button>
             {followUps.map(c => (
               <button key={c} className={`chip ${category === c ? 'active' : ''}`} onClick={() => search(lastQuery, c)}>{c}</button>
@@ -393,7 +423,7 @@ export default function App() {
           <h2>🌱 Thanks for asking!</h2>
           <p>We're still building community answers for "<em>{lastQuery}</em>". Your question has been noted so volunteers can add the right resources.</p>
           <p><strong>Know something that helps?</strong> Add it for the next person.</p>
-          <button className="btn" onClick={() => { setSub(s => ({ ...s, description: lastQuery })); setAddOpen(true); setSubMsg(''); setTimeout(() => document.querySelector('.add-form')?.scrollIntoView({ behavior: 'smooth' }), 50) }}>➕ Add a community connection</button>
+          <button className="btn" onClick={() => { if (needSignIn('Sign in to add a community connection.')) return; setSub(s => ({ ...s, description: lastQuery })); setAddOpen(true); setSubMsg(''); setTimeout(() => document.querySelector('.add-form')?.scrollIntoView({ behavior: 'smooth' }), 50) }}>➕ Add a community connection</button>
           <p className="small muted" style={{ marginTop: 12 }}>Need help right now? Call or text <strong>2-1-1</strong> (24/7, 150+ languages), or browse the categories above.</p>
         </div>
       )}
@@ -419,10 +449,14 @@ export default function App() {
         </section>
       )}
 
+      {results && results.length > 0 && openNow && shown.length === 0 && (
+        <div className="card"><p>Nothing in these results is open right now. 24/7 help: call or text <strong>2-1-1</strong>, or <strong>9-8-8</strong> in a crisis. <button className="link" onClick={() => setOpenNow(false)}>Show all</button></p></div>
+      )}
+
       {results && results.length > 0 && (
         <div className="print-bar">
           <button className="chip" onClick={() => window.print()}>🖨 Save / print this list</button>
-          <span className="small muted">Social workers: save as PDF to hand to a client.</span>
+          <span className="small muted">Social workers: save as PDF to hand to a client. · 🧪 Ratings, badges and comments include demo data.</span>
         </div>
       )}
 
@@ -442,6 +476,7 @@ export default function App() {
             <button className="rating-summary" onClick={() => setReviewsOpen(o => ({ ...o, [r.id]: !o[r.id] }))}>
               🙌 {up} {up === 1 ? 'person says' : 'people say'} this worked · {Math.round((up / n) * 100)}% helpful · {r.tips?.length ?? 0} comment{(r.tips?.length ?? 0) === 1 ? '' : 's'} ›
             </button>) })()}
+          {(() => { const h = hoursLabel(r); return h && <p className={`hours ${h.open ? 'open' : 'closed'}`}>{h.open ? '🟢' : '🔴'} {h.text}</p> })()}
           {area && <p className="near">📍 Serves {area} · all of Toronto</p>}
           <p>{r.description}</p>
           {r.who_qualifies && <p className="muted"><strong>Who it's for:</strong> {r.who_qualifies}</p>}
@@ -464,13 +499,14 @@ export default function App() {
               <h4>⭐ Ratings & comments</h4>
               <div className="bar"><div style={{ width: `${(r.upvotes ?? 0) + (r.downvotes ?? 0) ? Math.round(((r.upvotes ?? 0) / ((r.upvotes ?? 0) + (r.downvotes ?? 0))) * 100) : 0}%` }} /></div>
               <p className="small">👍 {r.upvotes ?? 0} helpful · 👎 {r.downvotes ?? 0} not helpful</p>
-              {r.tips?.length ? r.tips.map((t, k) => <blockquote key={k}>“{t}”<span> · Anonymous community member</span></blockquote>)
+              {r.tips?.length ? r.tips.map((t, k) => <blockquote key={k}>“{t.body}”<span> · Anonymous community member{t.demo && <em className="demo-tag">Demo</em>}</span></blockquote>)
                 : <p className="small muted">No comments yet. Tap "This worked for me" to share yours.</p>}
             </div>
           )}
           <div className="actions">
             {r.email && <a className="btn email" onClick={() => track(r.id, 'website')} href={emailLink(r)}>✉️ Email them for me</a>}
             {r.phone && <a className="btn" onClick={() => track(r.id, 'call')} href={`tel:${r.phone.replace(/[^0-9]/g, '')}`}>Call {r.phone}</a>}
+            <button className="btn share" onClick={() => downloadReminder(r.name, r.phone, r.steps.map(s => s.instruction))}>⏰ Remind me</button>
             <button className="btn share" onClick={() => share(r)}>{shared === r.id ? '✓ Copied!' : '📤 Share'}</button>
             {r.website && <a className="btn secondary" onClick={() => track(r.id, 'website')} href={r.website} target="_blank" rel="noreferrer">Visit website</a>}
           </div>
@@ -484,6 +520,7 @@ export default function App() {
                 <button onClick={() => rate(r.id, -1)}>👎</button>
               </>
             )}
+            {!r.agency_owned && <button className="flag" onClick={() => claim(r.id)} disabled={claimed[r.id]}>{claimed[r.id] ? '🏛 Claim sent' : '🏛 Claim this listing'}</button>}
             <button className="flag" onClick={() => openShare(r.id)} disabled={tipSent[r.id]}>
               {tipSent[r.id] ? '✅ Thanks for helping the community!' : '✅ This worked for me'}
             </button>
