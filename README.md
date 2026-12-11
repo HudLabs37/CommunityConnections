@@ -79,6 +79,21 @@ Google returns web pages, often sponsored, and you still click through site afte
 - **❗ Report:** signed-in users can report a listing or map pin; 3 reports pulls it for admin review.
 - **🖨 Save / print this list:** social workers can save results as a PDF to hand to clients.
 
+## SMS line (for people without internet)
+`supabase/functions/sms` is a Supabase Edge Function that answers text messages with the top match and its steps.
+1. Install the Supabase CLI and run `supabase functions deploy sms --no-verify-jwt` (Twilio can't send a Supabase JWT).
+2. Buy a phone number in Twilio (paid) and set its "A message comes in" webhook to `https://<project-ref>.functions.supabase.co/sms` (HTTP POST).
+3. Before going live, add Twilio signature verification (see the TODO in the function).
+
+## More features
+- **Sign-in to contribute:** rating, comments, reports, claims and new listings need a (free, passwordless) account; one vote per person per listing; max 20 contributions per hour (Postgres trigger).
+- **🟢 Open now:** typical hours per listing (Toronto time) with an "Open now" filter. 24/7 lines always show.
+- **✅ Eligibility check:** 3 questions (age, income, housing) suggest programs you may qualify for (OAS/GIS, Ontario Works, Fair Pass, OESP, Rent Bank). Nothing is stored.
+- **⏰ Remind me:** downloads a calendar reminder (.ics) for tomorrow 10 AM with the phone number and steps.
+- **🏛 Agency dashboard:** agencies sign in, claim their listing, and once an admin approves (`update agency_owners set approved = true where id = ...;`) they can edit hours/contact info and see shown-as-best-match, calls, website visits and "this worked" counts.
+- **🌐 Languages:** UI in English, Français, Español, 中文, ਪੰਜਾਬੀ, Tagalog (first-pass translations, need native-speaker review). Listings stay in English; browser translate covers them.
+- **Demo data:** seeded ratings, badges and comments are labelled as demo in the app.
+
 ## Roadmap
 - **Phone/SMS line for people without internet:** text your problem to a number and get the top resource + steps back by SMS (Twilio webhook → Supabase Edge Function → `find_resources`).
 - Personal profile with qualifiers (age, income, location) to tailor results and auto-fill applications.

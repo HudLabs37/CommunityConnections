@@ -5,6 +5,7 @@ import './index.css'
 import { hoursLabel, isOpenNow } from './hours'
 import { downloadReminder } from './ics'
 import Eligibility from './Eligibility'
+import { LANGS, translate, type Lang } from './i18n'
 const AgencyDashboard = lazy(() => import('./AgencyDashboard'))
 const MapView = lazy(() => import('./MapView'))
 
@@ -72,6 +73,9 @@ const PROMPTS: { cat: string; icon: string; items: string[] }[] = [
 ]
 
 export default function App() {
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('cc-lang') as Lang) || 'en')
+  useEffect(() => { localStorage.setItem('cc-lang', lang); document.documentElement.lang = lang }, [lang])
+  const t = translate(lang)
   const [who, setWho] = useState<Who>('me')
   const [problem, setProblem] = useState('')
   const [lastQuery, setLastQuery] = useState('')
@@ -268,7 +272,10 @@ export default function App() {
 
   return (
     <main>
-      <button className="a11y-btn" aria-expanded={a11yOpen} onClick={() => setA11yOpen(o => !o)}>♿ Accessibility</button>
+      <button className="a11y-btn" aria-expanded={a11yOpen} onClick={() => setA11yOpen(o => !o)}>♿ {t('a11y')}</button>
+      <select className="lang" value={lang} onChange={e => setLang(e.target.value as Lang)} aria-label="Language">
+        {Object.entries(LANGS).map(([k, v]) => <option key={k} value={k}>🌐 {v}</option>)}
+      </select>
       {a11yOpen && (
         <div className="a11y-panel" role="dialog" aria-label="Accessibility options">
           <p><strong>Text size</strong></p>
@@ -285,7 +292,7 @@ export default function App() {
         {user ? (
           <span>👤 {user.email} <button className="link" onClick={() => setAgencyOpen(o => !o)}>🏛 Agency dashboard</button> <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button></span>
         ) : (
-          <button className="link" onClick={() => setAuthOpen(o => !o)}>🔐 Sign in to keep your searches</button>
+          <button className="link" onClick={() => setAuthOpen(o => !o)}>🔐 {t('signin')}</button>
         )}
         {!user && authOpen && (
           <form className="auth-form" onSubmit={signIn}>
@@ -300,27 +307,28 @@ export default function App() {
       <header className="hero">
         <span className="eyebrow">🤝 Free · Private · Toronto</span>
         <h1>Community <span>Connections</span></h1>
-        <p className="tagline">Google gives you pages. We get you help. Built by the community, for the community.</p>
+        <p className="tagline">{t('tagline')}</p>
         {resCount !== null && resCount > 0 && <p className="stats">📚 {resCount} community connections · {categories.length || ''} {categories.length ? 'categories · ' : ''}🆓 always free</p>}
-        <p>Tell us what's going on. We'll connect you to the best free local services and show you exactly how to get them, step by step.</p>
+        <p>{t('intro')}</p>
+        {lang !== 'en' && <p className="small muted">{t('listingsNote')}</p>}
       </header>
       {user && agencyOpen && <Suspense fallback={null}><AgencyDashboard /></Suspense>}
 
       <section className="search-card">
 
       <div className="toggle" role="tablist">
-        <button className={who === 'me' ? 'on' : ''} onClick={() => setWho('me')}>I need help</button>
-        <button className={who === 'other' ? 'on' : ''} onClick={() => setWho('other')}>I'm helping someone else</button>
+        <button className={who === 'me' ? 'on' : ''} onClick={() => setWho('me')}>{t('me')}</button>
+        <button className={who === 'other' ? 'on' : ''} onClick={() => setWho('other')}>{t('other')}</button>
       </div>
 
       <form onSubmit={e => { e.preventDefault(); search(problem) }}>
         <textarea
           value={problem}
           onChange={e => setProblem(e.target.value)}
-          placeholder={who === 'me' ? "e.g. I lost my job and I'm behind on rent" : 'e.g. My aunts are seniors and can no longer care for themselves'}
+          placeholder={who === 'me' ? t('placeholderMe') : t('placeholderOther')}
           rows={3}
         />
-        <button disabled={loading}>{loading ? 'Finding help…' : 'Find help'}</button>
+        <button disabled={loading}>{loading ? t('finding') : t('find')}</button>
       </form>
 
       <div className="chips">
@@ -331,7 +339,7 @@ export default function App() {
 
       {!results && (
         <section className="prompts">
-          <h3>Not sure what to ask? Try one of these</h3>
+          <h3>{t('tryThese')}</h3>
           <div className="prompt-grid">
             {PROMPTS.map(g => (
               <div key={g.cat} className="prompt-group">
@@ -348,7 +356,7 @@ export default function App() {
           <strong>Know a service or have a tip that helped you?</strong>
           <p className="small muted">Add a resource or a how-to guide. Volunteers review every submission.</p>
         </div>
-        <button className="btn" onClick={() => { if (needSignIn('Sign in to add a community connection.')) return; setAddOpen(o => !o); setSubMsg('') }}>➕ Add a community connection</button>
+        <button className="btn" onClick={() => { if (needSignIn('Sign in to add a community connection.')) return; setAddOpen(o => !o); setSubMsg('') }}>➕ {t('add')}</button>
       </section>
       {addOpen && (
         <form className="add-form" onSubmit={submitConnection}>
@@ -388,13 +396,13 @@ export default function App() {
         )}
       </div>
 
-      <button className="map-toggle elig-toggle" onClick={() => setEligOpen(o => !o)}>✅ {eligOpen ? 'Hide eligibility check' : 'Check what you may qualify for'}</button>
+      <button className="map-toggle elig-toggle" onClick={() => setEligOpen(o => !o)}>✅ {eligOpen ? 'Hide eligibility check' : t('elig')}</button>
       {eligOpen && <Eligibility onSearch={q => { search(q); setEligOpen(false) }} />}
 
-      <button className="map-toggle" onClick={() => setMapOpen(o => !o)}>🗺️ {mapOpen ? 'Hide map' : 'Show help near me on a map'}</button>
+      <button className="map-toggle" onClick={() => setMapOpen(o => !o)}>🗺️ {mapOpen ? 'Hide map' : t('map')}</button>
       {mapOpen && <Suspense fallback={<p className="small">Loading map…</p>}><MapView /></Suspense>}
 
-      <p className="emergency">In immediate danger? Call <a href="tel:911">9-1-1</a>. Thinking about suicide? Call or text <a href="tel:988">9-8-8</a>.</p>
+      <p className="emergency">{lang === 'en' ? <>In immediate danger? Call <a href="tel:911">9-1-1</a>. Thinking about suicide? Call or text <a href="tel:988">9-8-8</a>.</> : t('emergency')}</p>
 
       {error && <p className="error">{error}</p>}
 
@@ -407,7 +415,7 @@ export default function App() {
 
       {results && (
         <section className="followup">
-          <p><strong>What kind of help are you looking for?</strong></p>
+          <p><strong>{t('kind')}</strong></p>
           <div className="chips">
             <button className={`chip ${openNow ? 'active open-chip' : ''}`} onClick={() => setOpenNow(o => !o)}>🟢 Open now</button>
             <button className={`chip ${!category ? 'active' : ''}`} onClick={() => search(lastQuery)}>Best matches</button>
@@ -462,7 +470,7 @@ export default function App() {
 
       {shown.map((r, i) => (
         <article key={r.id} className={`card ${i === 0 ? 'best' : ''}`}>
-          {i === 0 && <span className="badge">Best match</span>}
+          {i === 0 && <span className="badge">{t('best')}</span>}
           <button className={`add-list ${inList(r.id) ? 'on' : ''}`} onClick={() => toggleList(r)}>{inList(r.id) ? '✓ In my list' : '➕ Add to my list'}</button>
           <div className="meta">
             <span className="category">{r.category}</span>
@@ -479,8 +487,8 @@ export default function App() {
           {(() => { const h = hoursLabel(r); return h && <p className={`hours ${h.open ? 'open' : 'closed'}`}>{h.open ? '🟢' : '🔴'} {h.text}</p> })()}
           {area && <p className="near">📍 Serves {area} · all of Toronto</p>}
           <p>{r.description}</p>
-          {r.who_qualifies && <p className="muted"><strong>Who it's for:</strong> {r.who_qualifies}</p>}
-          <h3>How to get it</h3>
+          {r.who_qualifies && <p className="muted"><strong>{t('whoFor')}</strong> {r.who_qualifies}</p>}
+          <h3>{t('howTo')}</h3>
           <ol className="steps">
             {r.steps.map(s => {
               const key = `${r.id}-${s.step_no}`
@@ -505,17 +513,17 @@ export default function App() {
           )}
           <div className="actions">
             {r.email && <a className="btn email" onClick={() => track(r.id, 'website')} href={emailLink(r)}>✉️ Email them for me</a>}
-            {r.phone && <a className="btn" onClick={() => track(r.id, 'call')} href={`tel:${r.phone.replace(/[^0-9]/g, '')}`}>Call {r.phone}</a>}
+            {r.phone && <a className="btn" onClick={() => track(r.id, 'call')} href={`tel:${r.phone.replace(/[^0-9]/g, '')}`}>{t('call')} {r.phone}</a>}
             <button className="btn share" onClick={() => downloadReminder(r.name, r.phone, r.steps.map(s => s.instruction))}>⏰ Remind me</button>
             <button className="btn share" onClick={() => share(r)}>{shared === r.id ? '✓ Copied!' : '📤 Share'}</button>
-            {r.website && <a className="btn secondary" onClick={() => track(r.id, 'website')} href={r.website} target="_blank" rel="noreferrer">Visit website</a>}
+            {r.website && <a className="btn secondary" onClick={() => track(r.id, 'website')} href={r.website} target="_blank" rel="noreferrer">{t('website')}</a>}
           </div>
           <div className="rate">
             {voted[r.id] ? (
               <span>Thanks! Your rating helps the community rank the best services.</span>
             ) : (
               <>
-                <span>Was this helpful?</span>
+                <span>{t('helpful')}</span>
                 <button onClick={() => rate(r.id, 1)}>👍 {(r.upvotes ?? 0) || ''}</button>
                 <button onClick={() => rate(r.id, -1)}>👎</button>
               </>

@@ -236,3 +236,7 @@ html.high-contrast .narrow { background: #000; border: 2px solid #fff; color: #f
 .stats-grid strong { font-size: 1.4rem; color: #13293d; } .stats-grid span { font-size: .75rem; color: #6b7280; }
 html.high-contrast .elig, html.high-contrast .agency, html.high-contrast .elig-results, html.high-contrast .stats-grid div { background: #000; color: #fff; border: 2px solid #fff; }
 html.high-contrast .stats-grid strong, html.high-contrast .stats-grid span { color: #fff; }
+.lang { position: fixed; top: 60px; right: 14px; z-index: 10; font: inherit; font-size: .85rem; padding: 6px 10px; border-radius: 999px; border: 1px solid #d6d9e4; background: #fff; }
+html.high-contrast .lang { background: #000; color: #fff; border: 2px solid #fff; }
+@media print { .lang { display: none !important; } }
+.a11y-panel { top: 100px; }
